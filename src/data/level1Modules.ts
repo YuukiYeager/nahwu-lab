@@ -439,7 +439,7 @@ export const LEVEL_1_MODULES: NahwuModule[] = [
             termAr: 'الْمُشْتَرَكُ: الرَّفْعُ وَالنَّصْبُ',
             termId: 'Bersama: Rafa’ & Nashab',
             detailId: 'Dimiliki oleh Isim dan juga Fi’il Mudhari’.',
-            exampleAr: 'يَكْتُبُ الطَّالِبُ / لَنْ يَكْتُبَ الطَّالِبَ',
+            exampleAr: 'يَكْتُبُ الطَّالِبُ الدَّرْسَ / لَنْ يَكْتُبَ الطَّالِبُ الدَّرْسَ',
           },
           {
             termAr: 'خَاصٌّ بِالْأَسْمَاءِ: الْخَفْضُ (الْجَرُّ)',

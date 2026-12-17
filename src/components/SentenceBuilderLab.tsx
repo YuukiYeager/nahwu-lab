@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, XCircle, RotateCcw, Puzzle } from 'lucide-react';
 import type { SentenceBuilderTask } from '../types/nahwu';
 import { speakArabic } from '../utils/arabic';
@@ -11,7 +11,6 @@ interface SentenceBuilderLabProps {
 export function SentenceBuilderLab({ task, onSolved }: SentenceBuilderLabProps) {
   const shuffledTokens = useMemo(() => {
     const arr = [...task.tokens];
-    // Deterministic rotation/shuffle so it doesn't start already solved
     if (arr.length > 1) {
       const last = arr.pop()!;
       arr.unshift(last);
@@ -24,6 +23,11 @@ export function SentenceBuilderLab({ task, onSolved }: SentenceBuilderLabProps) 
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [checked, setChecked] = useState<'idle' | 'correct' | 'wrong'>('idle');
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setChecked('idle');
+  }, [task.id]);
 
   const availableTokens = shuffledTokens.filter(
     (t) => !selectedIds.includes(t.id)
@@ -60,24 +64,27 @@ export function SentenceBuilderLab({ task, onSolved }: SentenceBuilderLabProps) 
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+    <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
             <Puzzle className="h-3.5 w-3.5" />
             Susun Kalimat Nahwu (Tarkib Builder)
           </span>
-          <h3 className="mt-1.5 text-base font-bold text-slate-900">
+          <h3 className="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
             {task.instructionId}
           </h3>
-          <p className="mt-0.5 text-sm text-slate-600">
-            Target arti: <span className="font-semibold text-slate-900">“{task.targetMeaningId}”</span>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+            Target arti:{' '}
+            <span className="font-semibold text-slate-900 dark:text-white">
+              “{task.targetMeaningId}”
+            </span>
           </p>
         </div>
         <button
           type="button"
           onClick={handleReset}
-          className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50"
+          className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reset
@@ -87,12 +94,12 @@ export function SentenceBuilderLab({ task, onSolved }: SentenceBuilderLabProps) 
       {/* Assembly Drop Zone (RTL) */}
       <div
         dir="rtl"
-        className="min-h-[88px] rounded-2xl border-2 border-dashed border-indigo-200 bg-[#FAF9F6] p-4"
+        className="min-h-[88px] rounded-2xl border-2 border-dashed border-indigo-200 bg-[#FAF9F6] p-4 dark:border-indigo-800 dark:bg-slate-950"
       >
         {placedTokens.length === 0 ? (
           <div
             dir="ltr"
-            className="flex h-14 items-center justify-center text-xs font-medium text-slate-400"
+            className="flex h-14 items-center justify-center text-center text-xs font-medium text-slate-400"
           >
             Klik kartu kata di bawah (berurutan dari kata pertama / kanan ke kiri) untuk menyusun kalimat...
           </div>
@@ -125,12 +132,12 @@ export function SentenceBuilderLab({ task, onSolved }: SentenceBuilderLabProps) 
             key={tok.id}
             type="button"
             onClick={() => handleAdd(tok.id)}
-            className="cursor-pointer rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-slate-900 shadow-xs transition-all duration-150 hover:border-indigo-400 hover:bg-indigo-50"
+            className="cursor-pointer rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-slate-900 shadow-xs transition-all duration-150 hover:border-indigo-400 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:border-indigo-600 dark:hover:bg-indigo-950"
           >
             <span className="font-arabic block text-2xl font-bold">
               {tok.arabic}
             </span>
-            <span dir="ltr" className="mt-0.5 block text-[11px] font-medium text-slate-500">
+            <span dir="ltr" className="mt-0.5 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {tok.roleHint}
             </span>
           </button>
@@ -143,7 +150,7 @@ export function SentenceBuilderLab({ task, onSolved }: SentenceBuilderLabProps) 
           type="button"
           disabled={placedTokens.length !== task.tokens.length}
           onClick={handleCheck}
-          className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
         >
           Periksa Susunan Kalimat
         </button>
@@ -153,14 +160,14 @@ export function SentenceBuilderLab({ task, onSolved }: SentenceBuilderLabProps) 
         <div
           className={`mt-4 flex items-start gap-3 rounded-xl border p-4 text-sm ${
             checked === 'correct'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
-              : 'border-rose-200 bg-rose-50 text-rose-950'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+              : 'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200'
           }`}
         >
           {checked === 'correct' ? (
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           ) : (
-            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
           )}
           <div>
             <div className="font-bold">

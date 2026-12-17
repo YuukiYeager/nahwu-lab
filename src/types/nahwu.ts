@@ -21,7 +21,7 @@ export interface ShamelaBook {
   author: string;
   era: string;
   level: LevelId;
-  category: 'matan' | 'syarah' | 'hasyiyah' | 'ensiklopedia' | 'khilaf' | 'ushul';
+  category: 'matan' | 'syarah' | 'hasyiyah' | 'ensiklopedia' | 'khilaf' | 'ushul' | 'irab-quran';
   descriptionId: string;
   topics: string[];
   url: string;
@@ -45,6 +45,7 @@ export interface KhilafIssue {
   exampleAr: string;
   exampleTranslationId: string;
   summaryId: string;
+  verbatimQuoteAr?: string;
   bashrah: {
     imams: string;
     stanceId: string;
@@ -93,7 +94,7 @@ export interface IrabWord {
 export interface IrabSentence {
   id: string;
   titleId: string;
-  sourceType: 'kitab' | 'quran' | 'syair';
+  sourceType: 'kitab' | 'quran' | 'syair' | 'hadits';
   sourceLabel: string;
   sourceUrl?: string;
   fullArabic: string;
@@ -158,6 +159,70 @@ export interface SentenceBuilderTask {
   tokens: { id: string; arabic: string; roleHint: string }[];
   correctOrder: string[];
   explanationId: string;
+}
+
+export interface ModuleDeepStudy {
+  moduleId: string;
+  etymologyAndDefinitionId: string;
+  crossBookDefinitions: {
+    bookName: string;
+    author: string;
+    definitionAr: string;
+    explanationId: string;
+    url: string;
+  }[];
+  conditionsAndMatrix: {
+    titleId: string;
+    rows: {
+      category: string;
+      ruleAr: string;
+      conditionId: string;
+      exampleAr: string;
+      noteId: string;
+    }[];
+  };
+  exceptionsAndDialects: {
+    titleId: string;
+    detailId: string;
+    exampleAr: string;
+    tribeOrSource: string;
+  }[];
+  commonMistakes: {
+    wrongAr: string;
+    rightAr: string;
+    whyId: string;
+  }[];
+  gundulReadingTipId: string;
+  verbatimPassages: {
+    bookTitle: string;
+    pageLabel: string;
+    url: string;
+    arabicText: string;
+    translationId: string;
+  }[];
+  extraSentences?: IrabSentence[];
+  extraHarakat?: HarakatChallenge[];
+  extraQuiz?: QuizQuestion[];
+}
+
+export interface MughniParticle {
+  id: string;
+  arabic: string;
+  transliteration: string;
+  category: 'harf-jar' | 'adawat-syarth' | 'nafi-istifham' | 'athaf-rabth' | 'multi-fungsi';
+  shortSummaryId: string;
+  mughniCitation: string;
+  mughniUrl: string;
+  types: {
+    nameAr: string;
+    nameId: string;
+    effectOnWord: string;
+    irabCase: IrabCase;
+    exampleAr: string;
+    sourceLabel: string;
+    explanationId: string;
+  }[];
+  quickDistinctionTipId: string;
 }
 
 export interface NahwuModule {

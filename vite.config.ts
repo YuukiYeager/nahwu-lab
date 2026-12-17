@@ -17,6 +17,10 @@ export default defineConfig({
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons';
           }
+          if (id.includes('src/data/deepLevel1')) return 'data-deep1';
+          if (id.includes('src/data/deepLevel2')) return 'data-deep2';
+          if (id.includes('src/data/deepLevel3')) return 'data-deep3';
+          if (id.includes('src/data/mughniParticles')) return 'data-mughni';
           if (id.includes('src/data/level1')) return 'data-level1';
           if (id.includes('src/data/level2')) return 'data-level2';
           if (id.includes('src/data/level3')) return 'data-level3';
