@@ -1,0 +1,159 @@
+export type LevelId = 1 | 2 | 3;
+
+export type IrabCase = 'rafa' | 'nashab' | 'jar' | 'jazm' | 'mabni';
+
+export type WordCategory = 'isim' | 'fiil' | 'harf';
+
+export interface ShamelaCitation {
+  bookId: number;
+  bookTitleAr: string;
+  bookTitleId: string;
+  author: string;
+  pageLabel: string;
+  url: string;
+  quoteAr?: string;
+}
+
+export interface ShamelaBook {
+  bookId: number;
+  titleAr: string;
+  titleId: string;
+  author: string;
+  era: string;
+  level: LevelId;
+  category: 'matan' | 'syarah' | 'hasyiyah' | 'ensiklopedia' | 'khilaf';
+  descriptionId: string;
+  topics: string[];
+  url: string;
+}
+
+export interface IrabWord {
+  id: string;
+  arabic: string;
+  gundul?: string;
+  transliteration: string;
+  meaningId: string;
+  wordType: WordCategory;
+  roleAr: string;
+  roleId: string;
+  irabCase: IrabCase;
+  signAr: string;
+  signId: string;
+  amilId?: string;
+  amilExplanation?: string;
+  irabFullAr: string;
+  explanationId: string;
+  rootAr?: string;
+}
+
+export interface IrabSentence {
+  id: string;
+  titleId: string;
+  sourceType: 'kitab' | 'quran' | 'syair';
+  sourceLabel: string;
+  sourceUrl?: string;
+  fullArabic: string;
+  translationId: string;
+  structureType: string;
+  words: IrabWord[];
+}
+
+export interface HarakatChallenge {
+  id: string;
+  promptId: string;
+  beforeArabic: string;
+  targetStem: string;
+  targetFullCorrect: string;
+  afterArabic: string;
+  options: {
+    id: string;
+    labelAr: string;
+    harakatName: string;
+    previewWord: string;
+    isCorrect: boolean;
+  }[];
+  explanationId: string;
+  ruleAr: string;
+  citationUrl: string;
+  citationTitle: string;
+}
+
+export interface SyntaxTreeNode {
+  id: string;
+  labelAr: string;
+  labelId: string;
+  arabicText: string;
+  irabCase: IrabCase;
+  roleSummary: string;
+  children?: SyntaxTreeNode[];
+}
+
+export interface SyntaxTreeExample {
+  id: string;
+  titleId: string;
+  sentenceAr: string;
+  translationId: string;
+  root: SyntaxTreeNode;
+}
+
+export interface QuizQuestion {
+  id: string;
+  questionId: string;
+  arabicSnippet?: string;
+  options: string[];
+  correctIndex: number;
+  explanationId: string;
+  citationTitle: string;
+  citationUrl: string;
+}
+
+export interface SentenceBuilderTask {
+  id: string;
+  instructionId: string;
+  targetMeaningId: string;
+  tokens: { id: string; arabic: string; roleHint: string }[];
+  correctOrder: string[];
+  explanationId: string;
+}
+
+export interface NahwuModule {
+  id: string;
+  level: LevelId;
+  order: number;
+  titleId: string;
+  titleAr: string;
+  subtitleId: string;
+  estimatedMinutes: number;
+  xpReward: number;
+  keyMatanAr: string;
+  keyMatanTranslationId: string;
+  keyMatanSource: ShamelaCitation;
+  concepts: {
+    titleId: string;
+    titleAr: string;
+    summaryId: string;
+    bullets: {
+      termAr: string;
+      termId: string;
+      detailId: string;
+      exampleAr: string;
+    }[];
+  }[];
+  citations: ShamelaCitation[];
+  sentences: IrabSentence[];
+  harakatChallenges: HarakatChallenge[];
+  syntaxTree: SyntaxTreeExample;
+  builderTask: SentenceBuilderTask;
+  quiz: QuizQuestion[];
+}
+
+export interface LevelInfo {
+  id: LevelId;
+  code: string;
+  nameAr: string;
+  nameId: string;
+  taglineId: string;
+  descriptionId: string;
+  mainBooks: string[];
+  accentColor: 'emerald' | 'indigo' | 'amber';
+}
