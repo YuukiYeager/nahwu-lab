@@ -10,6 +10,7 @@ import {
   ExternalLink,
   CheckCircle2,
   Clock,
+  Scale,
 } from 'lucide-react';
 import type { NahwuModule } from '../types/nahwu';
 import { speakArabic } from '../utils/arabic';
@@ -28,6 +29,7 @@ interface ModuleWorkspaceProps {
   onEarnXp: (key: string, amount: number) => void;
   onCompleteModule: (moduleId: string, xp: number) => void;
   onNextModule?: () => void;
+  onOpenKhilafArena?: () => void;
 }
 
 const LEVEL_STYLES = {
@@ -43,6 +45,7 @@ export function ModuleWorkspace({
   onEarnXp,
   onCompleteModule,
   onNextModule,
+  onOpenKhilafArena,
 }: ModuleWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<StudioTab>('kaidah');
 
@@ -89,6 +92,11 @@ export function ModuleWorkspace({
 
         <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
+            {module.audahChapterLabel && (
+              <div className="mb-1 text-xs font-bold text-indigo-600">
+                {module.audahChapterLabel}
+              </div>
+            )}
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               {module.titleId}
             </h1>
@@ -224,6 +232,63 @@ export function ModuleWorkspace({
               </section>
             ))}
           </div>
+
+          {/* Inline Khilaf Bashrah vs Kufah Card (if present in this chapter) */}
+          {module.khilafNote && (
+            <section className="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 px-3 py-1 text-xs font-bold text-white">
+                  <Scale className="h-3.5 w-3.5" />
+                  Khilaf Mazhab Nahwu (Bashrah vs Kufah)
+                </span>
+                {onOpenKhilafArena && (
+                  <button
+                    type="button"
+                    onClick={onOpenKhilafArena}
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-100/70"
+                  >
+                    Buka Arena Khilaf Lengkap
+                  </button>
+                )}
+              </div>
+              <h3 className="mt-3 text-base font-extrabold text-slate-900">
+                {module.khilafNote.topicId}
+              </h3>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <div className="rounded-xl border border-emerald-200 bg-white p-3.5">
+                  <div className="text-xs font-extrabold text-emerald-800">
+                    Mazhab Bashrah (البصريون)
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                    {module.khilafNote.bashrahView}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-rose-200 bg-white p-3.5">
+                  <div className="text-xs font-extrabold text-rose-800">
+                    Mazhab Kufah (الكوفيون)
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                    {module.khilafNote.kufahView}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/80 px-3.5 py-2.5 text-xs text-slate-700 ring-1 ring-amber-200/80">
+                <span>
+                  <span className="font-bold text-amber-950">Dampak Praktis: </span>
+                  {module.khilafNote.impactId}
+                </span>
+                <a
+                  href={module.khilafNote.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-indigo-700 hover:underline"
+                >
+                  {module.khilafNote.sourceTitle}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </section>
+          )}
 
           {/* Shamela Citations Strip */}
           <div className="rounded-2xl border border-stone-200 bg-white p-5">

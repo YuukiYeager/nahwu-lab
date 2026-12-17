@@ -15,6 +15,7 @@ const CATEGORY_LABELS: Record<ShamelaBook['category'], string> = {
   hasyiyah: 'Hasyiyah',
   ensiklopedia: 'Ensiklopedia Induk',
   khilaf: 'Khilaf Mazhab',
+  ushul: 'Ushul & Sejarah',
 };
 
 const LEVEL_BADGE: Record<LevelId, string> = {
@@ -126,7 +127,7 @@ export function ShamelaLibraryView() {
 
           <div className="flex flex-wrap items-center gap-1.5">
             {(
-              ['all', 'matan', 'syarah', 'hasyiyah', 'ensiklopedia', 'khilaf'] as const
+              ['all', 'matan', 'syarah', 'hasyiyah', 'ensiklopedia', 'khilaf', 'ushul'] as const
             ).map((cat) => (
               <button
                 key={cat}

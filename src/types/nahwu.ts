@@ -21,10 +21,54 @@ export interface ShamelaBook {
   author: string;
   era: string;
   level: LevelId;
-  category: 'matan' | 'syarah' | 'hasyiyah' | 'ensiklopedia' | 'khilaf';
+  category: 'matan' | 'syarah' | 'hasyiyah' | 'ensiklopedia' | 'khilaf' | 'ushul';
   descriptionId: string;
   topics: string[];
   url: string;
+}
+
+export interface KhilafNote {
+  topicId: string;
+  bashrahView: string;
+  kufahView: string;
+  impactId: string;
+  sourceTitle: string;
+  sourceUrl: string;
+}
+
+export interface KhilafIssue {
+  id: string;
+  masalahNumber: string;
+  category: 'pondasi' | 'marfuat' | 'nawasikh' | 'manshubat' | 'majrurat' | 'fiil';
+  titleId: string;
+  titleAr: string;
+  exampleAr: string;
+  exampleTranslationId: string;
+  summaryId: string;
+  bashrah: {
+    imams: string;
+    stanceId: string;
+    dalilId: string;
+    exampleFormAr?: string;
+  };
+  kufah: {
+    imams: string;
+    stanceId: string;
+    dalilId: string;
+    exampleFormAr?: string;
+  };
+  tarjihId: string;
+  practicalImpactId: string;
+  citations: {
+    title: string;
+    url: string;
+  }[];
+  quickCheck: {
+    questionId: string;
+    options: string[];
+    correctIndex: number;
+    explanationId: string;
+  };
 }
 
 export interface IrabWord {
@@ -120,6 +164,7 @@ export interface NahwuModule {
   id: string;
   level: LevelId;
   order: number;
+  audahChapterLabel?: string;
   titleId: string;
   titleAr: string;
   subtitleId: string;
@@ -139,6 +184,7 @@ export interface NahwuModule {
       exampleAr: string;
     }[];
   }[];
+  khilafNote?: KhilafNote;
   citations: ShamelaCitation[];
   sentences: IrabSentence[];
   harakatChallenges: HarakatChallenge[];
