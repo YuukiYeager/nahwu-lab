@@ -1,4 +1,6 @@
 import type { IrabCase, IrabResult, PosTag, SentenceType, TokenAnalysis } from "./types";
+import { analyzeArabicSentence } from "../../utils/freeArabicParser";
+import { lookupArabicWord } from "../../data/arabicRootsLexicon";
 
 export const IRAB_CACHE_KEY = "nahwulab_irab_cache_v1";
 export const IRAB_CACHE_MAX = 50;
@@ -176,6 +178,26 @@ export const LOCAL_IRAB_DATASET: IrabResult[] = [
       token(5, "الْمُصَلِّينَ", "isim", "Mudhaf Ilaih", "majrur", "Ya'", 4, "Jamak mudzakkar salim dijarkan oleh أَمَامَ dengan tanda huruf ya'.", "ص ل و", "مُفَعِّلِينَ"),
     ],
   },
+  {
+    sentence: "جَاءَ مُحَمَّدٌ وَطُلُوعَ الشَّمْسِ",
+    sentenceType: "jumlah_filiyyah",
+    source: "local",
+    tokens: [
+      token(1, "جَاءَ", "fiil", "Fi'il Madhi", "mabni", "Fathah", null, "Fi'il madhi mabni di atas fathah, berfungsi sebagai 'amil bagi fa'il dan maf'ul ma'ahu.", "ج ي أ", "فَعَلَ"),
+      token(2, "مُحَمَّدٌ", "isim", "Fa'il", "marfu", "Dhammah zhahirah", 1, "Pelaku fi'il جَاءَ; isim mufrad marfu' dengan dhammah.", "ح م د", "مُفَعَّلٌ"),
+      token(3, "وَطُلُوعَ", "isim", "Waw al-Ma'iyyah + Maf'ul Ma'ahu (Mudhaf)", "manshub", "Fathah zhahirah", 1, "Waw bermakna “bersamaan dengan” (مَعَ), sehingga طُلُوعَ wajib manshub sebagai Maf'ul Ma'ahu dan menjadi mudhaf bagi الشَّمْسِ.", "ط ل ع", "فُعُولٌ"),
+      token(4, "الشَّمْسِ", "isim", "Mudhaf Ilaih", "majrur", "Kasrah zhahirah", 3, "Dijarkan oleh mudhaf طُلُوعَ dengan tanda kasrah zhahirah.", "ش م س", "فَعْلٌ"),
+    ],
+  },
+  {
+    sentence: "سِرْتُ وَالنِّيلَ",
+    sentenceType: "jumlah_filiyyah",
+    source: "local",
+    tokens: [
+      token(1, "سِرْتُ", "fiil", "Fi'il Madhi + Ta' Fa'il", "mabni", "Sukun", null, "Fi'il madhi mabni sukun karena bersambung ta' fa'il (تُ) yang menempati kedudukan rafa'.", "س ي ر", "فَعَلَ"),
+      token(2, "وَالنِّيلَ", "isim", "Waw al-Ma'iyyah + Maf'ul Ma'ahu", "manshub", "Fathah zhahirah", 1, "Waw bermakna “bersamaan dengan/menyusuri sepanjang” sehingga النِّيلَ manshub sebagai Maf'ul Ma'ahu.", "ن ي ل", "فِعْلٌ"),
+    ],
+  },
 ];
 
 const LOCAL_LOOKUP_MAP = new Map<string, IrabResult>(
@@ -321,6 +343,61 @@ export function setCachedIrab(sentence: string, result: IrabResult): void {
   }
 }
 
+function mapParserCase(c: string): IrabCase {
+  if (c === "rafa") return "marfu";
+  if (c === "nashab") return "manshub";
+  if (c === "jar") return "majrur";
+  if (c === "jazm") return "majzum";
+  return "mabni";
+}
+
+function defaultSign(pos: PosTag, irabCase: IrabCase, role: string): string {
+  if (irabCase === "mabni") return pos === "fiil" ? "Fathah" : "Sukun";
+  if (role.includes("Mamnu")) return "Fathah tanpa tanwin";
+  if (irabCase === "marfu") return "Dhammah zhahirah";
+  if (irabCase === "manshub") return "Fathah zhahirah";
+  if (irabCase === "majrur") return "Kasrah zhahirah";
+  return "Sukun";
+}
+
+export function analyzeArabicLocally(sentence: string): IrabResult {
+  const clean = sentence.trim().replace(/\s+/g, " ");
+  const parsed = analyzeArabicSentence(clean);
+  const tokens: TokenAnalysis[] = parsed.map((p, i) => {
+    const pos: PosTag = p.wordType === "fiil" || p.wordType === "harf" ? p.wordType : "isim";
+    const irabCase = mapParserCase(p.irabCase);
+    const lookup = pos !== "harf" ? lookupArabicWord(p.stem || p.clean) : null;
+    const amilId =
+      typeof p.amilOffset === "number" && p.amilOffset >= 0 && p.amilOffset !== i
+        ? p.amilOffset + 1
+        : null;
+    return {
+      id: i + 1,
+      word: p.raw,
+      wordNoHarakat: stripHarakat(p.raw),
+      pos,
+      ...(lookup?.entry ? { root: lookup.entry.letters.join(" ") } : {}),
+      role: p.roleGuess,
+      irabCase,
+      irabSign: defaultSign(pos, irabCase, p.reason),
+      amilId,
+      explanation: p.reason,
+    };
+  });
+
+  const sentenceType: SentenceType =
+    tokens[0]?.pos === "fiil" || tokens.some((t) => t.role.includes("Fa’il"))
+      ? "jumlah_filiyyah"
+      : "jumlah_ismiyyah";
+
+  return sanitizeIrabResult({ sentence: clean, sentenceType, tokens, source: "local" }, clean, "local") ?? {
+    sentence: clean,
+    sentenceType,
+    tokens,
+    source: "local",
+  };
+}
+
 export async function analyzeIrabSentence(
   sentence: string,
   endpoint = "/api/analyze"
@@ -332,22 +409,35 @@ export async function analyzeIrabSentence(
   const cached = getCachedIrab(clean);
   if (cached) return cached;
 
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sentence: clean }),
-  });
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sentence: clean }),
+    });
 
-  const payload = (await res.json().catch(() => null)) as { error?: string } | null;
-  if (!res.ok) {
-    throw new Error(payload?.error || "Gagal menganalisis kalimat Arab.");
+    const payload = (await res.json().catch(() => null)) as { error?: string } | null;
+
+    if (res.status === 400) {
+      throw new Error(payload?.error || "Input kalimat Arab tidak valid.");
+    }
+
+    if (res.ok) {
+      const sanitized = sanitizeIrabResult(payload, clean, "ai");
+      if (sanitized) {
+        setCachedIrab(clean, sanitized);
+        return sanitized;
+      }
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("tidak valid")) {
+      throw err;
+    }
+    if (err instanceof Error && (err.message.includes("3 sampai 180") || err.message.includes("huruf Arab"))) {
+      throw err;
+    }
+    // Static preview / offline / missing /api/analyze -> seamless local Nahwu engine fallback
   }
 
-  const sanitized = sanitizeIrabResult(payload, clean, "ai");
-  if (!sanitized) {
-    throw new Error("Respons server tidak sesuai format I'rab.");
-  }
-
-  setCachedIrab(clean, sanitized);
-  return sanitized;
+  return analyzeArabicLocally(clean);
 }

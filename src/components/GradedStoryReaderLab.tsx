@@ -10,7 +10,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { GRADED_STORIES, type StoryWord } from '../data/gradedStories';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 interface GradedStoryReaderLabProps {
   onEarnXp: (key: string, amount: number) => void;
@@ -24,6 +24,7 @@ export function GradedStoryReaderLab({ onEarnXp, onLookupWord }: GradedStoryRead
   const [showTrans, setShowTrans] = useState(true);
   const [selectedWord, setSelectedWord] = useState<StoryWord | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const canSpeak = useHasArabicAudio();
 
   const story = GRADED_STORIES[storyIdx] ?? GRADED_STORIES[0];
 
@@ -115,13 +116,15 @@ export function GradedStoryReaderLab({ onEarnXp, onLookupWord }: GradedStoryRead
           >
             <div className="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <span>Paragraf {pIdx + 1}</span>
-              <button
-                type="button"
-                onClick={() => speakArabic(p.words.map((w) => w.ar).join(' '))}
-                className="cursor-pointer inline-flex items-center gap-1 text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                <Volume2 className="h-3.5 w-3.5" /> Dengar
-              </button>
+              {canSpeak && (
+                <button
+                  type="button"
+                  onClick={() => speakArabic(p.words.map((w) => w.ar).join(' '))}
+                  className="cursor-pointer inline-flex items-center gap-1 text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  <Volume2 className="h-3.5 w-3.5" /> Dengar
+                </button>
+              )}
             </div>
 
             <div dir="rtl" className="flex flex-wrap items-start gap-x-2 gap-y-3">
@@ -176,13 +179,15 @@ export function GradedStoryReaderLab({ onEarnXp, onLookupWord }: GradedStoryRead
               </span>
             </div>
             <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => speakArabic(selectedWord.ar)}
-                className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-800"
-              >
-                <Volume2 className="h-3 w-3" /> Lafal
-              </button>
+              {canSpeak && (
+                <button
+                  type="button"
+                  onClick={() => speakArabic(selectedWord.ar)}
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-800"
+                >
+                  <Volume2 className="h-3 w-3" /> Lafal
+                </button>
+              )}
               {onLookupWord && (
                 <button
                   type="button"

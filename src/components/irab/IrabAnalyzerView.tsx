@@ -85,9 +85,11 @@ export function IrabAnalyzerView() {
       const r = await analyzeIrabSentence(clean);
       setResult(r);
       setQuotaBlocked(false);
-      const next = readUsed() + 1;
-      writeUsed(next);
-      setUsed(next);
+      if (r.source === 'ai') {
+        const next = readUsed() + 1;
+        writeUsed(next);
+        setUsed(next);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Terjadi kesalahan saat menganalisis.');
     } finally {
@@ -213,7 +215,7 @@ export function IrabAnalyzerView() {
               {SENTENCE_TYPE_LABEL[result.sentenceType]}
             </span>
             <span className="rounded-full bg-stone-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              {result.source === 'ai' ? 'Analisis AI' : 'Contoh lokal'}
+              {result.source === 'ai' ? 'Analisis AI' : 'Parser Lokal'}
             </span>
           </div>
           <SyntaxTree tokens={result.tokens} showHarakat={showHarakat} />

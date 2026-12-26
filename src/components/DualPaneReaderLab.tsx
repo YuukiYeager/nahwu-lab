@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BookA, Columns2, ExternalLink, Scale, Volume2 } from 'lucide-react';
 import { DUAL_PANE_BOOKS } from '../data/dualPaneTexts';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 interface DualPaneReaderLabProps {
   onLookupWord?: (word: string) => void;
@@ -11,6 +11,7 @@ export function DualPaneReaderLab({ onLookupWord }: DualPaneReaderLabProps) {
   const [bookIdx, setBookIdx] = useState(0);
   const [secIdx, setSecIdx] = useState(0);
   const [mobilePane, setMobilePane] = useState<'matan' | 'syarah'>('matan');
+  const canSpeak = useHasArabicAudio();
 
   const book = DUAL_PANE_BOOKS[bookIdx] ?? DUAL_PANE_BOOKS[0];
   const section = book.sections[secIdx] ?? book.sections[0];
@@ -116,17 +117,19 @@ export function DualPaneReaderLab({ onLookupWord }: DualPaneReaderLabProps) {
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
                     {sec.label}
                   </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      speakArabic(sec.matanAr);
-                    }}
-                    aria-label={`Dengar ${sec.label}`}
-                    className="cursor-pointer rounded-lg bg-white/80 p-1 text-slate-600 hover:text-indigo-600 dark:bg-slate-800 dark:text-slate-300"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" />
-                  </button>
+                  {canSpeak && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        speakArabic(sec.matanAr);
+                      }}
+                      aria-label={`Dengar ${sec.label}`}
+                      className="cursor-pointer rounded-lg bg-white/80 p-1 text-slate-600 hover:text-indigo-600 dark:bg-slate-800 dark:text-slate-300"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
                 <p
                   dir="rtl"

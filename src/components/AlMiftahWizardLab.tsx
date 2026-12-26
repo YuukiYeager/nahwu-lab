@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { AL_MIFTAH_CASES } from '../data/alMiftahCases';
 import type { LevelId } from '../types/nahwu';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 interface AlMiftahWizardLabProps {
   onEarnXp: (key: string, amount: number) => void;
@@ -23,6 +23,7 @@ export function AlMiftahWizardLab({ onEarnXp, onLookupWord }: AlMiftahWizardLabP
   const [stepIdx, setStepIdx] = useState(0);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const canSpeak = useHasArabicAudio();
 
   const pool =
     levelFilter === 'all'
@@ -234,13 +235,15 @@ export function AlMiftahWizardLab({ onEarnXp, onLookupWord }: AlMiftahWizardLabP
                 Deduksi Selesai! (+15 XP)
               </span>
               <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => speakArabic(active.fullVocalized)}
-                  className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-800"
-                >
-                  <Volume2 className="h-3 w-3" /> Dengar
-                </button>
+                {canSpeak && (
+                  <button
+                    type="button"
+                    onClick={() => speakArabic(active.fullVocalized)}
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-800"
+                  >
+                    <Volume2 className="h-3 w-3" /> Dengar
+                  </button>
+                )}
                 {onLookupWord && (
                   <button
                     type="button"

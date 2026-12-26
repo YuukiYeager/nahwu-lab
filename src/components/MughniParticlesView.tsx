@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { MUGHNI_PARTICLES } from '../data/mughniParticles';
 import type { IrabCase, MughniParticle } from '../types/nahwu';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 const CATEGORY_LABELS: Record<MughniParticle['category'], string> = {
   'multi-fungsi': 'Multi-Fungsi',
@@ -53,6 +53,7 @@ export function MughniParticlesView({
   initialParticleId,
 }: MughniParticlesViewProps) {
   const [query, setQuery] = useState('');
+  const canSpeak = useHasArabicAudio();
   const [category, setCategory] = useState<MughniParticle['category'] | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string>(
     initialParticleId || MUGHNI_PARTICLES[0].id
@@ -376,15 +377,17 @@ export function MughniParticlesView({
                           Sumber: {t.sourceLabel}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => speakArabic(t.exampleAr)}
-                        aria-label={`Dengar contoh ${t.nameId}`}
-                        className="cursor-pointer inline-flex shrink-0 items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900"
-                      >
-                        <Volume2 className="h-3.5 w-3.5" />
-                        Dengar
-                      </button>
+                      {canSpeak && (
+                        <button
+                          type="button"
+                          onClick={() => speakArabic(t.exampleAr)}
+                          aria-label={`Dengar contoh ${t.nameId}`}
+                          className="cursor-pointer inline-flex shrink-0 items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                          Dengar
+                        </button>
+                      )}
                     </div>
 
                     <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Feather, Image as ImageIcon, Sparkles, Volume2 } from 'lucide-react';
 import { SYAWAHID_POETRY } from '../data/syawahidPoetry';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 import type { PosterPayload } from '../utils/posterGenerator';
 
 interface SyawahidBalaghahViewProps {
@@ -14,6 +14,7 @@ export function SyawahidBalaghahView({
   onOpenPoster,
 }: SyawahidBalaghahViewProps) {
   const [expandedId, setExpandedId] = useState<string>(SYAWAHID_POETRY[0].id);
+  const canSpeak = useHasArabicAudio();
 
   return (
     <div className="space-y-4">
@@ -45,13 +46,15 @@ export function SyawahidBalaghahView({
                     {sw.grammarTopic}
                   </span>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => speakArabic(fullVerse, 0.8)}
-                      className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 dark:bg-slate-800 dark:text-slate-200"
-                    >
-                      <Volume2 className="h-3 w-3" /> Dengar
-                    </button>
+                    {canSpeak && (
+                      <button
+                        type="button"
+                        onClick={() => speakArabic(fullVerse, 0.8)}
+                        className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        <Volume2 className="h-3 w-3" /> Dengar
+                      </button>
+                    )}
                     {onOpenPoster && (
                       <button
                         type="button"

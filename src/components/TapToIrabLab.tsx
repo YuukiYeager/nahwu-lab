@@ -21,6 +21,7 @@ import {
   playQuranOrSpeak,
   speakArabic,
   stripTashkeel,
+  useHasArabicAudio,
 } from '../utils/arabic';
 
 interface TapToIrabLabProps {
@@ -71,6 +72,8 @@ export function TapToIrabLab({ sentences, onInteract, onLookupWord, onOpenPoster
       : undefined;
 
   const hasQuranAudio = Boolean(parseQuranRef(currentSentence?.sourceLabel));
+  const canPlaySentence = useHasArabicAudio(currentSentence?.sourceLabel);
+  const canPlayTts = useHasArabicAudio();
 
   const recomputeArrow = useCallback(() => {
     if (!stageRef.current || !selectedWord || !amilWord) {
@@ -250,19 +253,21 @@ export function TapToIrabLab({ sentences, onInteract, onLookupWord, onOpenPoster
               {gundulMode ? 'Gundul Aktif' : 'Kitab Gundul'}
             </button>
 
-            <button
-              type="button"
-              onClick={handlePlaySentence}
-              className="cursor-pointer inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
-              title="Dengarkan pelafalan kalimat (Qari asli untuk ayat Al-Qur’an)"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              {audioBadge === 'qari'
-                ? 'Memutar Qari…'
-                : hasQuranAudio
-                  ? 'Putar Qari'
-                  : 'Dengar'}
-            </button>
+            {canPlaySentence && (
+              <button
+                type="button"
+                onClick={handlePlaySentence}
+                className="cursor-pointer inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
+                title="Dengarkan pelafalan kalimat (Qari asli untuk ayat Al-Qur’an)"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                {audioBadge === 'qari'
+                  ? 'Memutar Qari…'
+                  : hasQuranAudio
+                    ? 'Putar Qari'
+                    : 'Dengar'}
+              </button>
+            )}
 
             {onOpenPoster && (
               <button
@@ -485,14 +490,16 @@ export function TapToIrabLab({ sentences, onInteract, onLookupWord, onOpenPoster
                   Akar Kata
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => speakArabic(selectedWord.arabic)}
-                className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <Volume2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                Lafalkan
-              </button>
+              {canPlayTts && (
+                <button
+                  type="button"
+                  onClick={() => speakArabic(selectedWord.arabic)}
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <Volume2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                  Lafalkan
+                </button>
+              )}
             </div>
           </div>
 

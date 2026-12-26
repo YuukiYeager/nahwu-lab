@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { analyzeArabicSentence, type ParsedFreeWord } from '../utils/freeArabicParser';
-import { IRAB_STYLES, speakArabic, stripTashkeel } from '../utils/arabic';
+import { IRAB_STYLES, speakArabic, stripTashkeel, useHasArabicAudio } from '../utils/arabic';
 
 const SAMPLES = [
   'إِنَّ الْعِلْمَ نُورٌ فِي الْقَلْبِ',
@@ -72,6 +72,7 @@ export function FreeIrabAnalyzer({ initialText, onLookupWord }: FreeIrabAnalyzer
   const [aiResponse, setAiResponse] = useState<string | null>(null);
   const [engineUsed, setEngineUsed] = useState<'local' | 'ai'>('local');
   const [loading, setLoading] = useState(false);
+  const canSpeak = useHasArabicAudio();
 
   // Socratic Ustadh state
   const [chat, setChat] = useState<ChatMsg[]>(() => [
@@ -569,13 +570,15 @@ export function FreeIrabAnalyzer({ initialText, onLookupWord }: FreeIrabAnalyzer
                 className="font-arabic mt-2 w-full bg-transparent text-center text-2xl font-bold text-slate-900 focus:outline-none sm:text-3xl dark:text-white"
               />
               <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => speakArabic(targetPhrase)}
-                  className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
-                >
-                  <Volume2 className="h-3.5 w-3.5" /> Dengar Contoh
-                </button>
+                {canSpeak && (
+                  <button
+                    type="button"
+                    onClick={() => speakArabic(targetPhrase)}
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" /> Dengar Contoh
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={toggleVoicePractice}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   BookOpenText,
   Eye,
@@ -9,9 +9,13 @@ import {
   ScrollText,
   RotateCcw,
   BookA,
+  ChevronLeft,
+  ChevronRight,
+  Search,
 } from 'lucide-react';
 import { SOROGAN_TEXTS, type SoroganWord } from '../data/soroganTexts';
-import { speakArabic } from '../utils/arabic';
+import { ARBAIN_NAWAWI, buildArbainSoroganPassage } from '../data/arbainNawawi';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 interface SoroganKitabLabProps {
   onEarnXp: (key: string, amount: number) => void;
@@ -19,14 +23,38 @@ interface SoroganKitabLabProps {
 }
 
 export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps) {
+  const [collection, setCollection] = useState<'kitab' | 'arbain'>('kitab');
   const [passageIdx, setPassageIdx] = useState(0);
+  const [arbainIdx, setArbainIdx] = useState(0);
+  const [arbainQuery, setArbainQuery] = useState('');
   const [showPegon, setShowPegon] = useState(true);
   const [quizMode, setQuizMode] = useState(true);
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
   const [solvedWords, setSolvedWords] = useState<Record<string, string>>({});
   const [wrongAttempt, setWrongAttempt] = useState<string | null>(null);
+  const canSpeak = useHasArabicAudio();
 
-  const passage = SOROGAN_TEXTS[passageIdx] ?? SOROGAN_TEXTS[0];
+  const filteredArbain = useMemo(() => {
+    const raw = arbainQuery.trim();
+    const q = raw.toLowerCase();
+    if (!q) return ARBAIN_NAWAWI;
+    return ARBAIN_NAWAWI.filter(
+      (h) =>
+        String(h.number) === q ||
+        h.titleId.toLowerCase().includes(q) ||
+        h.titleAr.includes(raw) ||
+        h.arabicFull.includes(raw)
+    );
+  }, [arbainQuery]);
+
+  const activeArbain =
+    filteredArbain[arbainIdx] ?? filteredArbain[0] ?? ARBAIN_NAWAWI[0];
+
+  const passage = useMemo(() => {
+    if (collection === 'arbain') return buildArbainSoroganPassage(activeArbain);
+    return SOROGAN_TEXTS[passageIdx] ?? SOROGAN_TEXTS[0];
+  }, [collection, activeArbain, passageIdx]);
+
   const targetWords = passage.words.filter((w) => w.harakatChoices && w.harakatChoices.length > 0);
   const solvedCount = targetWords.filter((w) => solvedWords[w.id]).length;
   const selectedWord: SoroganWord | null =
@@ -43,7 +71,7 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
       setWrongAttempt(null);
       setSolvedWords((prev) => ({ ...prev, [word.id]: fullWord }));
       onEarnXp(`sorogan-${passage.id}-${word.id}`, 10);
-      speakArabic(word.vocalized);
+      if (canSpeak) speakArabic(word.vocalized);
     } else {
       setWrongAttempt(word.id + ':' + fullWord);
     }
@@ -51,19 +79,18 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
 
   return (
     <div className="space-y-4">
-      {/* Selector + Toggles */}
       <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
               <ScrollText className="h-3 w-3" />
-              Studio Sorogan — Kitab Gundul & Makna Gandul
+              Studio Sorogan — Kitab Kuning &amp; 42 Hadits Arba’in
             </span>
             <h2 className="mt-1.5 text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
-              Latihan Baca Paragraf Kitab Kuning
+              Latihan Baca Kitab Gundul &amp; Makna Gandul
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-              Klik kata bertanda titik putus untuk menebak harakat akhir & nyalakan <span className="font-semibold">Makna Gandul (Pegon)</span> untuk melihat simbol <em>utawi / iku / sopo / ing</em>.
+              Klik kata bertanda titik putus untuk menebak harakat akhir &amp; nyalakan <span className="font-semibold">Pegon</span> untuk melihat simbol <em>utawi / iku / sopo / ing</em>.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -94,25 +121,117 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
           </div>
         </div>
 
-        {/* Passage Selector Pills */}
-        <div className="mt-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
-          {SOROGAN_TEXTS.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => handleSelectPassage(i)}
-              className={`cursor-pointer shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
-                i === passageIdx
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-stone-200 bg-[#FAF9F6] text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-              }`}
-            >
-              L{p.level} • {p.titleId}
-            </button>
-          ))}
+        {/* Collection Switcher */}
+        <div className="mt-3.5 grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 sm:inline-flex dark:bg-slate-800">
+          <button
+            type="button"
+            onClick={() => {
+              setCollection('kitab');
+              setSelectedWordId(null);
+            }}
+            className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-extrabold transition-all ${
+              collection === 'kitab'
+                ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-indigo-300'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            Kitab Kuning ({SOROGAN_TEXTS.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCollection('arbain');
+              setSelectedWordId(null);
+            }}
+            className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-extrabold transition-all ${
+              collection === 'arbain'
+                ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-indigo-300'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            Arba’in An-Nawawi ({ARBAIN_NAWAWI.length})
+          </button>
         </div>
 
-        {/* Progress */}
+        {/* Kitab Selector Pills OR Arbain 42 Hadits Browser */}
+        {collection === 'kitab' ? (
+          <div className="mt-3.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
+            {SOROGAN_TEXTS.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleSelectPassage(i)}
+                className={`cursor-pointer shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                  i === passageIdx
+                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                    : 'border-stone-200 bg-[#FAF9F6] text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                }`}
+              >
+                L{p.level} • {p.titleId}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-3.5 space-y-2.5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={arbainQuery}
+                  onChange={(e) => {
+                    setArbainQuery(e.target.value);
+                    setArbainIdx(0);
+                    setSelectedWordId(null);
+                  }}
+                  placeholder="Cari nomor/judul hadits (1–42)..."
+                  aria-label="Cari hadits Arbain"
+                  className="w-full rounded-xl border border-stone-300 bg-[#FAF9F6] py-1.5 pr-3 pl-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setArbainIdx((i) => (i - 1 + filteredArbain.length) % Math.max(1, filteredArbain.length));
+                    setSelectedWordId(null);
+                  }}
+                  aria-label="Hadits sebelumnya"
+                  className="cursor-pointer inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-[#FAF9F6] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <select
+                  value={arbainIdx}
+                  onChange={(e) => {
+                    setArbainIdx(Number(e.target.value));
+                    setSelectedWordId(null);
+                  }}
+                  aria-label="Pilih Hadits Arbain"
+                  className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-bold text-slate-800 sm:w-64 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                >
+                  {filteredArbain.map((h, i) => (
+                    <option key={h.number} value={i}>
+                      #{h.number}. {h.titleId}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setArbainIdx((i) => (i + 1) % Math.max(1, filteredArbain.length));
+                    setSelectedWordId(null);
+                  }}
+                  aria-label="Hadits berikutnya"
+                  className="cursor-pointer inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-[#FAF9F6] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
           <span>
             {passage.sourceBook} • Tebakan benar: <span className="font-bold text-emerald-700 dark:text-emerald-400">{solvedCount}/{targetWords.length}</span>
@@ -132,13 +251,15 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
             >
               <RotateCcw className="h-3 w-3" /> Reset
             </button>
-            <button
-              type="button"
-              onClick={() => speakArabic(passage.words.map((w) => w.vocalized).join(' '))}
-              className="cursor-pointer inline-flex items-center gap-1 text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              <Volume2 className="h-3.5 w-3.5" /> Dengar Paragraf
-            </button>
+            {canSpeak && (
+              <button
+                type="button"
+                onClick={() => speakArabic(passage.words.map((w) => w.vocalized).join(' '))}
+                className="cursor-pointer inline-flex items-center gap-1 text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                <Volume2 className="h-3.5 w-3.5" /> Dengar Paragraf
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -149,7 +270,7 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
           {passage.titleAr}
         </div>
 
-        <div dir="rtl" className="flex flex-wrap items-start justify-start gap-x-2.5 gap-y-4 leading-relaxed">
+        <div dir="rtl" className="flex flex-wrap items-start justify-start gap-x-2 gap-y-3.5 leading-relaxed">
           {passage.words.map((w) => {
             const isTarget = Boolean(w.harakatChoices?.length);
             const isSolved = Boolean(solvedWords[w.id]);
@@ -164,7 +285,7 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
                   setSelectedWordId(w.id);
                   setWrongAttempt(null);
                 }}
-                className={`cursor-pointer group flex flex-col items-center rounded-xl px-2 py-1 transition-all ${
+                className={`cursor-pointer group flex flex-col items-center rounded-xl px-1.5 py-1 transition-all ${
                   isSelected
                     ? 'bg-indigo-100 ring-2 ring-indigo-500 dark:bg-indigo-950 dark:ring-indigo-400'
                     : isTarget && quizMode && !isSolved
@@ -174,19 +295,21 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
                         : 'hover:bg-amber-100/40 dark:hover:bg-slate-800'
                 }`}
               >
-                <span className="font-arabic arabic-scalable text-2xl font-bold leading-[1.6] text-slate-900 sm:text-3xl dark:text-white">
+                <span className="font-arabic arabic-scalable text-xl font-bold leading-[1.7] text-slate-900 sm:text-2xl dark:text-white">
                   {showVocalized ? w.vocalized : w.gundul}
                 </span>
-                {showPegon && (
+                {showPegon && (w.pegonRole || w.pegonMeaningId) && (
                   <span dir="ltr" className="mt-0.5 flex flex-col items-center text-center leading-tight">
                     {w.pegonRole && (
-                      <span className="rounded bg-amber-200/70 px-1 py-0.2 text-[9px] font-extrabold text-amber-950 dark:bg-amber-900/70 dark:text-amber-200">
+                      <span className="rounded bg-amber-200/70 px-1 text-[9px] font-extrabold text-amber-950 dark:bg-amber-900/70 dark:text-amber-200">
                         {w.pegonRole}
                       </span>
                     )}
-                    <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
-                      {w.pegonMeaningId}
-                    </span>
+                    {w.pegonMeaningId && (
+                      <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
+                        {w.pegonMeaningId}
+                      </span>
+                    )}
                   </span>
                 )}
               </button>
@@ -232,14 +355,16 @@ export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps
                   Akar
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => speakArabic(selectedWord.vocalized)}
-                className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
-              >
-                <Volume2 className="h-3.5 w-3.5" />
-                Lafalkan
-              </button>
+              {canSpeak && (
+                <button
+                  type="button"
+                  onClick={() => speakArabic(selectedWord.vocalized)}
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                  Lafalkan
+                </button>
+              )}
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Calculator, Volume2, ListOrdered } from 'lucide-react';
 import { ADAD_NOUNS, generateArabicAdad, type AdadCase } from '../utils/adadEngine';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 const PRESETS = [1, 2, 3, 8, 11, 12, 15, 24, 99, 100, 300, 1447];
 
@@ -9,6 +9,7 @@ export function AdadCalculatorLab() {
   const [num, setNum] = useState(15);
   const [nounId, setNounId] = useState('kitab');
   const [irabCase, setIrabCase] = useState<AdadCase>('rafa');
+  const canSpeak = useHasArabicAudio();
 
   const result = useMemo(
     () => generateArabicAdad(num, nounId, irabCase),
@@ -115,13 +116,15 @@ export function AdadCalculatorLab() {
           <span className="rounded-full bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white">
             {result.categoryLabel}
           </span>
-          <button
-            type="button"
-            onClick={() => speakArabic(result.arabicFull)}
-            className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
-          >
-            <Volume2 className="h-3.5 w-3.5" /> Dengar Pelafalan
-          </button>
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={() => speakArabic(result.arabicFull)}
+              className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
+            >
+              <Volume2 className="h-3.5 w-3.5" /> Dengar Pelafalan
+            </button>
+          )}
         </div>
 
         <div

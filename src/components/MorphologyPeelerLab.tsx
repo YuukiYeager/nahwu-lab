@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Layers, Volume2, Sparkles } from 'lucide-react';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 interface Morpheme {
   segmentAr: string;
@@ -110,6 +110,7 @@ const CURATED_WORDS: CuratedWord[] = [
 
 export function MorphologyPeelerLab() {
   const [selectedId, setSelectedId] = useState(CURATED_WORDS[0].id);
+  const canSpeak = useHasArabicAudio();
   const [revealedCount, setRevealedCount] = useState(CURATED_WORDS[0].morphemes.length);
 
   const word = CURATED_WORDS.find((w) => w.id === selectedId) ?? CURATED_WORDS[0];
@@ -163,13 +164,15 @@ export function MorphologyPeelerLab() {
               “{word.meaningId}”
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => speakArabic(word.arabic)}
-            className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
-          >
-            <Volume2 className="h-3.5 w-3.5" /> Dengar
-          </button>
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={() => speakArabic(word.arabic)}
+              className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
+            >
+              <Volume2 className="h-3.5 w-3.5" /> Dengar
+            </button>
+          )}
         </div>
 
         <div dir="rtl" className="font-arabic my-5 text-center text-4xl font-bold tracking-wide text-slate-900 sm:text-5xl dark:text-white">

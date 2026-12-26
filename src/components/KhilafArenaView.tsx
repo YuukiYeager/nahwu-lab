@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { KHILAF_ISSUES } from '../data/khilafIssues';
 import type { KhilafIssue } from '../types/nahwu';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 import type { PosterPayload } from '../utils/posterGenerator';
 
 const CATEGORY_LABELS: Record<KhilafIssue['category'], string> = {
@@ -60,6 +60,7 @@ export function KhilafArenaView({
     initialIssueId || KHILAF_ISSUES[0].id
   );
   const [answers, setAnswers] = useState<Record<string, number>>(loadKhilafAnswers);
+  const canSpeak = useHasArabicAudio();
 
   useEffect(() => {
     try {
@@ -309,14 +310,16 @@ export function KhilafArenaView({
                     <ImageIcon className="h-3.5 w-3.5" /> Poster
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => speakArabic(activeIssue.exampleAr)}
-                  className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
-                >
-                  <Volume2 className="h-4 w-4" />
-                  Dengar Contoh
-                </button>
+                {canSpeak && (
+                  <button
+                    type="button"
+                    onClick={() => speakArabic(activeIssue.exampleAr)}
+                    className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                    Dengar Contoh
+                  </button>
+                )}
               </div>
             </div>
 

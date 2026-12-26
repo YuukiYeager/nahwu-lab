@@ -91,6 +91,7 @@ export default defineConfig({
           if (id.includes('node_modules/tesseract.js')) {
             return 'vendor-ocr';
           }
+          if (id.includes('src/data/arbainNawawi')) return 'data-arbain';
           if (
             id.includes('src/data/arabicRootsLexicon') ||
             id.includes('src/data/alMiftahCases') ||

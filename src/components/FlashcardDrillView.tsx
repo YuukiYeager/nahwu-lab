@@ -15,7 +15,7 @@ import { createEmptyCard, fsrs, Rating, State, type Card, type Grade } from 'ts-
 import { ALL_MODULES } from '../data/curriculum';
 import { KHILAF_ISSUES } from '../data/khilafIssues';
 import { MUGHNI_PARTICLES } from '../data/mughniParticles';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 import { FSRS_KEY } from '../utils/activityStore';
 import { exportFlashcardsToAnkiTsv } from '../utils/ankiExporter';
 
@@ -194,6 +194,7 @@ export function FlashcardDrillView({ onEarnXp }: FlashcardDrillViewProps) {
   const [sessionQueue, setSessionQueue] = useState<string[]>([]);
   const [isFlipped, setIsFlipped] = useState(false);
   const [reviewedToday, setReviewedToday] = useState(0);
+  const canSpeak = useHasArabicAudio();
 
   const now = new Date();
 
@@ -487,17 +488,19 @@ export function FlashcardDrillView({ onEarnXp }: FlashcardDrillViewProps) {
                   Sisa {sessionQueue.length}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  speakArabic(currentCard.frontArabic);
-                }}
-                className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
-              >
-                <Volume2 className="h-3.5 w-3.5" />
-                Dengar
-              </button>
+              {canSpeak && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    speakArabic(currentCard.frontArabic);
+                  }}
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                  Dengar
+                </button>
+              )}
             </div>
 
             {!isFlipped ? (

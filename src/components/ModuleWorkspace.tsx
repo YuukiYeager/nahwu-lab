@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import type { ModuleDeepStudy, NahwuModule } from '../types/nahwu';
 import { loadDeepStudy } from '../data/deepStudyRegistry';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 import { getModuleNote, saveModuleNote } from '../utils/activityStore';
 import { exportModuleToAnkiTsv } from '../utils/ankiExporter';
 import { TapToIrabLab } from './TapToIrabLab';
@@ -67,6 +67,7 @@ export function ModuleWorkspace({
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState(() => getModuleNote(module.id));
   const [noteSaved, setNoteSaved] = useState(false);
+  const canSpeak = useHasArabicAudio();
 
   useEffect(() => {
     setNoteText(getModuleNote(module.id));
@@ -281,14 +282,16 @@ export function ModuleWorkspace({
                 Matan & Kaidah Primer — {module.keyMatanSource.bookTitleId}
               </span>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => speakArabic(module.keyMatanAr)}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
-                >
-                  <Volume2 className="h-3.5 w-3.5" />
-                  Dengar Matan
-                </button>
+                {canSpeak && (
+                  <button
+                    type="button"
+                    onClick={() => speakArabic(module.keyMatanAr)}
+                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                    Dengar Matan
+                  </button>
+                )}
                 <a
                   href={module.keyMatanSource.url}
                   target="_blank"
@@ -560,14 +563,16 @@ export function ModuleWorkspace({
                               {p.bookTitle} ({p.pageLabel})
                               <ExternalLink className="h-3 w-3" />
                             </a>
-                            <button
-                              type="button"
-                              onClick={() => speakArabic(p.arabicText)}
-                              className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-800"
-                            >
-                              <Volume2 className="h-3 w-3" />
-                              Dengar Nash
-                            </button>
+                            {canSpeak && (
+                              <button
+                                type="button"
+                                onClick={() => speakArabic(p.arabicText)}
+                                className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-800"
+                              >
+                                <Volume2 className="h-3 w-3" />
+                                Dengar Nash
+                              </button>
+                            )}
                           </div>
                           <blockquote
                             dir="rtl"

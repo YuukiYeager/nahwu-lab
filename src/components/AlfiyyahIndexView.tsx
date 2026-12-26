@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { ALFIYYAH_VERSES } from '../data/alfiyyahVerses';
 import type { LevelId } from '../types/nahwu';
-import { getAudioRate, speakArabic, stopAllAudio } from '../utils/arabic';
+import { getAudioRate, speakArabic, stopAllAudio, useHasArabicAudio } from '../utils/arabic';
 import type { PosterPayload } from '../utils/posterGenerator';
 
 interface AlfiyyahIndexViewProps {
@@ -33,6 +33,7 @@ export function AlfiyyahIndexView({
   onEarnXp,
 }: AlfiyyahIndexViewProps) {
   const [mode, setMode] = useState<AlfiyyahMode>('catalog');
+  const canSpeak = useHasArabicAudio();
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState<LevelId | 'all'>('all');
 
@@ -240,14 +241,16 @@ export function AlfiyyahIndexView({
                     L{v.level} • {v.sourceBook} ({v.baitNumber})
                   </span>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => speakArabic(v.arabicVerse, 0.8)}
-                      aria-label={`Dengar ${v.chapterTitleId}`}
-                      className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300"
-                    >
-                      <Volume2 className="h-3 w-3" /> Dengar
-                    </button>
+                    {canSpeak && (
+                      <button
+                        type="button"
+                        onClick={() => speakArabic(v.arabicVerse, 0.8)}
+                        aria-label={`Dengar ${v.chapterTitleId}`}
+                        className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300"
+                      >
+                        <Volume2 className="h-3 w-3" /> Dengar
+                      </button>
+                    )}
                     {onOpenPoster && (
                       <button
                         type="button"
@@ -373,14 +376,16 @@ export function AlfiyyahIndexView({
             >
               <SkipBack className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              onClick={togglePlay}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-indigo-700"
-            >
-              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              {isPlaying ? 'Jeda' : 'Putar Nadhom'}
-            </button>
+            {canSpeak && (
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-indigo-700"
+              >
+                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                {isPlaying ? 'Jeda' : 'Putar Nadhom'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -394,6 +399,11 @@ export function AlfiyyahIndexView({
               <SkipForward className="h-4 w-4" />
             </button>
           </div>
+          {!canSpeak && (
+            <p className="mt-2.5 text-center text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              Suara TTS Arab belum tersedia di browser/perangkat ini — Anda tetap dapat membaca & menggeser seluruh 36 bait.
+            </p>
+          )}
 
           <div className="mt-3 flex justify-center gap-2">
             <button

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BookA, ExternalLink, Search, Volume2, X, Sparkles } from 'lucide-react';
 import { ARABIC_ROOTS_LEXICON, lookupArabicWord } from '../data/arabicRootsLexicon';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 interface RootLexiconDrawerProps {
   isOpen: boolean;
@@ -17,6 +17,7 @@ export function RootLexiconDrawer({
   onClose,
 }: RootLexiconDrawerProps) {
   const [query, setQuery] = useState(initialWord || 'الْعِلْمُ');
+  const canSpeak = useHasArabicAudio();
 
   useEffect(() => {
     if (isOpen && initialWord.trim()) {
@@ -115,13 +116,15 @@ export function RootLexiconDrawer({
                   {result.query || '—'}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => speakArabic(result.query)}
-                className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
-              >
-                <Volume2 className="h-3.5 w-3.5" /> Dengar
-              </button>
+              {canSpeak && (
+                <button
+                  type="button"
+                  onClick={() => speakArabic(result.query)}
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
+                >
+                  <Volume2 className="h-3.5 w-3.5" /> Dengar
+                </button>
+              )}
             </div>
 
             {result.peeledNote && (

@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Languages, Volume2, Sparkles, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import {
   DHAMIR_14,
   VERB_PRESETS,
+  detectTsulatsiBab,
   generateCustomShahih,
   type MazidBabId,
   type VerbPreset,
 } from '../utils/sarfEngine';
-import { speakArabic } from '../utils/arabic';
+import { speakArabic, useHasArabicAudio } from '../utils/arabic';
 
 type SubView = 'istilahi' | 'lughawi' | 'quiz';
 
@@ -16,13 +17,19 @@ interface SarfTashrifLabProps {
 }
 
 const BAB_OPTIONS: { id: MazidBabId; label: string }[] = [
-  { id: 'bab1-u', label: 'فَعَلَ - يَفْعُلُ (Bab 1)' },
-  { id: 'bab2-i', label: 'فَعَلَ - يَفْعِلُ (Bab 2)' },
-  { id: 'bab3-a', label: 'فَعَلَ - يَفْعَلُ (Bab 3)' },
-  { id: 'bab4-ia', label: 'فَعِلَ - يَفْعَلُ (Bab 4)' },
+  { id: 'bab1-u', label: 'فَعَلَ - يَفْعُلُ (Tsulatsi Bab 1)' },
+  { id: 'bab2-i', label: 'فَعَلَ - يَفْعِلُ (Tsulatsi Bab 2)' },
+  { id: 'bab3-a', label: 'فَعَلَ - يَفْعَلُ (Tsulatsi Bab 3)' },
+  { id: 'bab4-ia', label: 'فَعِلَ - يَفْعَلُ (Tsulatsi Bab 4)' },
+  { id: 'bab5-uu', label: 'فَعُلَ - يَفْعُلُ (Tsulatsi Bab 5 • Lazim)' },
+  { id: 'bab6-ii', label: 'فَعِلَ - يَفْعِلُ (Tsulatsi Bab 6)' },
   { id: 'faala', label: 'فَعَّلَ - يُفَعِّلُ (Mazid II)' },
   { id: 'faaala', label: 'فَاعَلَ - يُفَاعِلُ (Mazid III)' },
   { id: 'afala', label: 'أَفْعَلَ - يُفْعِلُ (Mazid IV)' },
+  { id: 'tafaala', label: 'تَفَعَّلَ - يَتَفَعَّلُ (Mazid V)' },
+  { id: 'tafaaala', label: 'تَفَاعَلَ - يَتَفَاعَلُ (Mazid VI)' },
+  { id: 'infala', label: 'اِنْفَعَلَ - يَنْفَعِلُ (Mazid VII • Lazim)' },
+  { id: 'iftala', label: 'اِفْتَعَلَ - يَفْتَعِلُ (Mazid VIII)' },
   { id: 'istafala', label: 'اِسْتَفْعَلَ - يَسْتَفْعِلُ (Mazid X)' },
 ];
 
@@ -35,6 +42,18 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
   const [rootL, setRootL] = useState('ح');
   const [customBab, setCustomBab] = useState<MazidBabId>('bab3-a');
   const [view, setView] = useState<SubView>('istilahi');
+  const canSpeak = useHasArabicAudio();
+
+  const detectedBab = useMemo(
+    () => detectTsulatsiBab(rootF, rootA, rootL),
+    [rootF, rootA, rootL]
+  );
+
+  useEffect(() => {
+    if (useCustom && detectedBab) {
+      setCustomBab(detectedBab.bab);
+    }
+  }, [useCustom, detectedBab]);
 
   // Quiz state
   const [quizSeed, setQuizSeed] = useState(0);
@@ -61,6 +80,12 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
     { label: 'Fi’il Amr', ar: verb.istilahi.amr, desc: 'Perintah' },
     { label: 'Fi’il Nahyi', ar: verb.istilahi.nahyi, desc: 'Larangan' },
     { label: 'Isim Makan/Zaman', ar: verb.istilahi.isimMakan, desc: 'Tempat / waktu' },
+    {
+      label: 'Isim Alat',
+      ar: verb.istilahi.isimAlat ?? '—',
+      desc: verb.istilahi.isimAlat ? 'Alat perbuatan' : (verb.istilahi.isimAlatNote ?? 'Tidak ada pada bab ini'),
+      disabled: !verb.istilahi.isimAlat,
+    },
   ];
 
   // Deterministic quiz question from current verb
@@ -227,6 +252,12 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
                 <option key={b.id} value={b.id}>{b.label}</option>
               ))}
             </select>
+            {detectedBab && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-extrabold text-white">
+                <Sparkles className="h-3 w-3" />
+                Otomatis: {detectedBab.label} ({detectedBab.confidence === 'kamus' ? 'Kamus' : 'Huruf Halq'})
+              </span>
+            )}
           </div>
         )}
 
@@ -240,13 +271,15 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
               Arti: {verb.meaningId} • Akar: <span dir="rtl" className="font-arabic font-bold">{verb.rootAr}</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => speakArabic(`${verb.istilahi.madhiMaruf} ${verb.istilahi.mudhariMaruf} ${verb.istilahi.mashdar}`)}
-            className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-          >
-            <Volume2 className="h-3.5 w-3.5" /> Dengar
-          </button>
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={() => speakArabic(`${verb.istilahi.madhiMaruf} ${verb.istilahi.mudhariMaruf} ${verb.istilahi.mashdar}`)}
+              className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+            >
+              <Volume2 className="h-3.5 w-3.5" /> Dengar
+            </button>
+          )}
         </div>
 
         {/* Jembatan Sharf -> Nahwu (shows on EVERY verb) */}
@@ -272,25 +305,33 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
 
       {/* ISTILAHI VIEW */}
       {view === 'istilahi' && (
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          {istilahiCards.map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              onClick={() => speakArabic(c.ar)}
-              className="cursor-pointer rounded-2xl border border-stone-200 bg-white p-3 text-center shadow-xs transition-all hover:border-indigo-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
-            >
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-                {c.label}
-              </div>
-              <div dir="rtl" className="font-arabic arabic-scalable mt-1.5 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
-                {c.ar}
-              </div>
-              <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
-                {c.desc}
-              </div>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+          {istilahiCards.map((c) => {
+            const isMissing = c.ar === '—';
+            return (
+              <button
+                key={c.label}
+                type="button"
+                disabled={isMissing || !canSpeak}
+                onClick={() => !isMissing && speakArabic(c.ar)}
+                className={`rounded-2xl border p-3 text-center shadow-xs transition-all ${
+                  isMissing
+                    ? 'cursor-default border-dashed border-stone-300 bg-stone-50/70 dark:border-slate-700 dark:bg-slate-900/50'
+                    : 'cursor-pointer border-stone-200 bg-white hover:border-indigo-300 hover:shadow-sm disabled:cursor-default dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700'
+                }`}
+              >
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                  {c.label}
+                </div>
+                <div dir="rtl" className={`font-arabic arabic-scalable mt-1.5 text-xl font-bold sm:text-2xl ${isMissing ? 'text-slate-400 dark:text-slate-600' : 'text-slate-900 dark:text-white'}`}>
+                  {c.ar}
+                </div>
+                <div className="mt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+                  {c.desc}
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 

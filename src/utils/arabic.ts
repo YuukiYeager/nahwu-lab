@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { IrabCase } from '../types/nahwu';
 
 const TASHKEEL_REGEX = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
@@ -60,6 +61,41 @@ export function stopAllAudio(): void {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+}
+
+export function hasArabicTtsVoice(): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return false;
+  }
+  try {
+    return window.speechSynthesis
+      .getVoices()
+      .some((v) => v.lang.toLowerCase().startsWith('ar'));
+  } catch {
+    return false;
+  }
+}
+
+export function useHasArabicAudio(sourceLabel?: string): boolean {
+  const isQuran = Boolean(parseQuranRef(sourceLabel));
+  const [hasTts, setHasTts] = useState<boolean>(() => hasArabicTtsVoice());
+
+  useEffect(() => {
+    if (isQuran || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const sync = () => setHasTts(hasArabicTtsVoice());
+    sync();
+    window.speechSynthesis.addEventListener?.('voiceschanged', sync);
+    const prev = window.speechSynthesis.onvoiceschanged;
+    window.speechSynthesis.onvoiceschanged = sync;
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', sync);
+      if (window.speechSynthesis.onvoiceschanged === sync) {
+        window.speechSynthesis.onvoiceschanged = prev ?? null;
+      }
+    };
+  }, [isQuran]);
+
+  return isQuran || hasTts;
 }
 
 export function speakArabic(text: string, rateOverride?: number): boolean {
