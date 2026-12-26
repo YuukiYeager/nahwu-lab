@@ -302,37 +302,37 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F8F7F4] bg-parchment-grid text-slate-900 transition-colors duration-200 dark:bg-[#090D16] dark:text-slate-100">
       {/* Floating Top Navbar */}
-      <header className="sticky top-2.5 z-40 mx-auto max-w-6xl px-3 sm:px-6">
+      <header className="sticky top-2.5 z-40 mx-auto max-w-[1200px] px-3 sm:px-6">
         <nav className="flex items-center justify-between gap-2 rounded-2xl border border-stone-200/90 bg-white/95 px-3 py-2.5 shadow-sm backdrop-blur-md sm:px-4 sm:py-3 dark:border-slate-800 dark:bg-slate-900/95">
           {/* Brand */}
           <button
             type="button"
             onClick={() => navigateTo('curriculum')}
-            className="cursor-pointer flex min-w-0 items-center gap-2.5 text-left"
+            className="cursor-pointer flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap"
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm sm:h-10 sm:w-10">
               <GraduationCap className="h-5 w-5" />
             </div>
-            <div className="min-w-0">
+            <div className="shrink-0">
               <div className="flex items-center gap-1.5">
-                <span className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base dark:text-white">
+                <span className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base dark:text-white">
                   Nahwu Lab
                 </span>
                 <span
                   dir="rtl"
-                  className="font-arabic hidden rounded-md bg-indigo-50 px-1.5 py-0.5 text-sm font-bold text-indigo-700 sm:inline dark:bg-indigo-950 dark:text-indigo-300"
+                  className="font-arabic hidden rounded-md bg-indigo-50 px-1.5 py-0.5 text-sm font-bold leading-none text-indigo-700 sm:inline dark:bg-indigo-950 dark:text-indigo-300"
                 >
                   مختبر النحو
                 </span>
               </div>
-              <p className="hidden text-[11px] font-medium text-slate-500 xl:block dark:text-slate-400">
-                {ALL_MODULES.length} Bab Audah • {KHILAF_ISSUES.length} Khilaf • {SHAMELA_NAHWU_BOOKS.length} Kitab Syamilah
+              <p className="hidden whitespace-nowrap text-[11px] font-medium text-slate-500 xl:block dark:text-slate-400">
+                {ALL_MODULES.length} Bab • {KHILAF_ISSUES.length} Khilaf • {SHAMELA_NAHWU_BOOKS.length} Kitab
               </p>
             </div>
           </button>
 
-          {/* Desktop Nav Switcher */}
-          <div className="hidden items-center gap-1 rounded-xl bg-stone-100/90 p-1 lg:flex dark:bg-slate-800/90">
+          {/* Desktop Nav Switcher (1280px+) */}
+          <div className="hidden shrink-0 items-center gap-1 rounded-xl bg-stone-100/90 p-1 xl:flex dark:bg-slate-800/90">
             {desktopNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = page === item.id && !activeModule;
@@ -341,13 +341,13 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => navigateTo(item.id)}
-                  className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all duration-150 ${
+                  className={`cursor-pointer inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all duration-150 ${
                     isActive
                       ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-indigo-300'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -355,17 +355,17 @@ export default function App() {
           </div>
 
           {/* Utility Controls: Search, Font Size, Dark Mode, XP */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Cari global (Ctrl+K)"
               title="Pencarian Global (Ctrl+K)"
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-bold text-slate-600 transition-colors hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-600"
+              className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-200 bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-bold text-slate-600 transition-colors hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-600"
             >
-              <Search className="h-3.5 w-3.5" />
+              <Search className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">Cari</span>
-              <kbd className="hidden rounded bg-white px-1 py-0.5 text-[10px] font-bold text-slate-400 ring-1 ring-stone-200 xl:inline dark:bg-slate-900 dark:ring-slate-700">
+              <kbd className="hidden whitespace-nowrap rounded bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none text-slate-400 ring-1 ring-stone-200 xl:inline-block dark:bg-slate-900 dark:ring-slate-700">
                 Ctrl K
               </kbd>
             </button>
@@ -375,9 +375,9 @@ export default function App() {
               onClick={cycleArabicScale}
               aria-label="Ubah ukuran font Arab"
               title={`Ukuran huruf Arab: ${arabicScale.toUpperCase()} (klik untuk ubah)`}
-              className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="cursor-pointer inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-stone-200 bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
-              <Type className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Type className="h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
               <span className="text-[11px]">
                 {arabicScale === 'md' ? 'A' : arabicScale === 'lg' ? 'A+' : 'A++'}
               </span>
@@ -388,20 +388,20 @@ export default function App() {
               onClick={() => setDarkMode((d) => !d)}
               aria-label={darkMode ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'}
               title={darkMode ? 'Mode Terang' : 'Mode Gelap'}
-              className="cursor-pointer inline-flex h-8 w-8 items-center justify-center rounded-xl border border-stone-200 bg-[#FAF9F6] text-slate-700 transition-colors hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300"
+              className="cursor-pointer inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-[#FAF9F6] text-slate-700 transition-colors hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            <div className="inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-extrabold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-              <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+            <div className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-extrabold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+              <Flame className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>{progress.xp}</span>
             </div>
           </div>
         </nav>
 
-        {/* Tablet Nav Strip (md to lg) */}
-        <div className="mt-2 hidden items-center justify-center gap-1 rounded-2xl border border-stone-200/90 bg-white/95 p-1.5 shadow-xs backdrop-blur-md md:flex lg:hidden dark:border-slate-800 dark:bg-slate-900/95">
+        {/* Tablet & Small Laptop Nav Strip (md to xl) */}
+        <div className="mt-2 hidden items-center justify-center gap-1 rounded-2xl border border-stone-200/90 bg-white/95 p-1.5 shadow-xs backdrop-blur-md md:flex xl:hidden dark:border-slate-800 dark:bg-slate-900/95">
           {desktopNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = page === item.id && !activeModule;
@@ -410,14 +410,14 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => navigateTo(item.id)}
-                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+                className={`cursor-pointer inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
                   isActive
                     ? 'bg-indigo-600 text-white'
                     : 'text-slate-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {item.label}
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{item.label}</span>
               </button>
             );
           })}
