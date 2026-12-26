@@ -10,8 +10,11 @@ import {
   BookOpen,
   MousePointerClick,
   Headphones,
+  BookA,
+  Image as ImageIcon,
 } from 'lucide-react';
 import type { IrabSentence, IrabWord } from '../types/nahwu';
+import type { PosterPayload } from '../utils/posterGenerator';
 import {
   IRAB_STYLES,
   parseQuranRef,
@@ -23,6 +26,8 @@ import {
 interface TapToIrabLabProps {
   sentences: IrabSentence[];
   onInteract?: () => void;
+  onLookupWord?: (word: string) => void;
+  onOpenPoster?: (payload: PosterPayload) => void;
 }
 
 interface ArrowCoords {
@@ -35,7 +40,7 @@ interface ArrowCoords {
   labelY: number;
 }
 
-export function TapToIrabLab({ sentences, onInteract }: TapToIrabLabProps) {
+export function TapToIrabLab({ sentences, onInteract, onLookupWord, onOpenPoster }: TapToIrabLabProps) {
   const [sentenceIdx, setSentenceIdx] = useState(0);
   const currentSentence = sentences[sentenceIdx] ?? sentences[0];
   const [selectedWordId, setSelectedWordId] = useState<string>(
@@ -258,6 +263,31 @@ export function TapToIrabLab({ sentences, onInteract }: TapToIrabLabProps) {
                   ? 'Putar Qari'
                   : 'Dengar'}
             </button>
+
+            {onOpenPoster && (
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenPoster({
+                    badge: currentSentence.sourceLabel,
+                    title: currentSentence.titleId,
+                    arabicHero: currentSentence.fullArabic,
+                    subtitle: currentSentence.translationId,
+                    blocks: currentSentence.words.slice(0, 4).map((w) => ({
+                      label: w.roleId.split('(')[0].trim(),
+                      value: `${w.arabic} — ${w.signId}`,
+                      arabic: false,
+                    })),
+                    footerCitation: `Pola: ${currentSentence.structureType}`,
+                  })
+                }
+                className="cursor-pointer inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                title="Buat poster infografis PNG"
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                Poster
+              </button>
+            )}
           </div>
         </div>
 
@@ -444,14 +474,26 @@ export function TapToIrabLab({ sentences, onInteract }: TapToIrabLabProps) {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => speakArabic(selectedWord.arabic)}
-              className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              <Volume2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              Lafalkan
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {onLookupWord && (
+                <button
+                  type="button"
+                  onClick={() => onLookupWord(selectedWord.arabic)}
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                >
+                  <BookA className="h-3.5 w-3.5" />
+                  Akar Kata
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => speakArabic(selectedWord.arabic)}
+                className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <Volume2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                Lafalkan
+              </button>
+            </div>
           </div>
 
           <div className="mt-3.5 grid gap-3 md:grid-cols-2">

@@ -9,6 +9,7 @@ import {
   Volume2,
   Clock,
   Brain,
+  Download,
 } from 'lucide-react';
 import { createEmptyCard, fsrs, Rating, State, type Card, type Grade } from 'ts-fsrs';
 import { ALL_MODULES } from '../data/curriculum';
@@ -16,6 +17,7 @@ import { KHILAF_ISSUES } from '../data/khilafIssues';
 import { MUGHNI_PARTICLES } from '../data/mughniParticles';
 import { speakArabic } from '../utils/arabic';
 import { FSRS_KEY } from '../utils/activityStore';
+import { exportFlashcardsToAnkiTsv } from '../utils/ankiExporter';
 
 type DeckFilter = 'all' | 'due' | 'l1' | 'l2' | 'l3' | 'khilaf' | 'mughni';
 
@@ -367,7 +369,25 @@ export function FlashcardDrillView({ onEarnXp }: FlashcardDrillViewProps) {
               Algoritma <span className="font-bold">FSRS</span> menghitung jadwal ulang optimal setiap kartu. Klik kartu (atau <kbd className="rounded bg-stone-100 px-1 py-0.5 text-[11px] font-bold dark:bg-slate-800">Space</kbd>), lalu beri nilai <span className="font-semibold">1–4</span>.
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                exportFlashcardsToAnkiTsv(
+                  filteredBase.map((c) => ({
+                    frontHtml: `<div style="font-size:11px;color:#4f46e5;font-weight:bold;">${c.badge} — ${c.frontTitle}</div><div dir="rtl" style="font-size:26px;font-family:Amiri,serif;margin-top:8px;">${c.frontArabic}</div>`,
+                    backHtml: `<b>${c.backHeadline}</b><br/><br/>${c.backBody}${c.backExtra ? `<br/><br/><i>${c.backExtra}</i>` : ''}<br/><br/><small>${c.sourceLabel}</small>`,
+                    tags: `nahwu-lab::${c.deck}`,
+                  })),
+                  `nahwu-lab-fsrs-${filter}-anki.txt`
+                )
+              }
+              title="Unduh dek ini dalam format impor Anki (.txt TSV)"
+              className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Anki
+            </button>
             <button
               type="button"
               onClick={handleShuffle}

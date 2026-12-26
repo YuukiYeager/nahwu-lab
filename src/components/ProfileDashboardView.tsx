@@ -10,6 +10,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Calendar,
+  Cloud,
+  Copy,
+  Bookmark,
+  RefreshCw,
 } from 'lucide-react';
 import {
   computeStreaks,
@@ -39,7 +43,66 @@ export function ProfileDashboardView({
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
   const [backupStatus, setBackupStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [syncCode, setSyncCode] = useState<string>(() => {
+    try {
+      const existing = localStorage.getItem('nahwu-lab-sync-code');
+      if (existing) return existing;
+      const gen = `NHW-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      localStorage.setItem('nahwu-lab-sync-code', gen);
+      return gen;
+    } catch {
+      return 'NHW-LAB1-SYNC';
+    }
+  });
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [bmCopied, setBmCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const originUrl =
+    typeof window !== 'undefined' ? window.location.origin : 'https://nahwu-lab.pages.dev';
+  const bookmarkletHref = `javascript:(function(){var s=window.getSelection().toString().trim()||prompt('Masukkan teks Arab:');if(s){window.open('${originUrl}/?irab='+encodeURIComponent(s),'_blank');}})();`;
+
+  const handleCloudPush = async () => {
+    setSyncBusy(true);
+    setSyncStatus(null);
+    const payload = exportAllProgressJson();
+    try {
+      const res = await fetch(`/api/sync?code=${encodeURIComponent(syncCode)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+      if (res.ok) {
+        setSyncStatus(`Tersimpan ke Cloud KV dengan kode ${syncCode}!`);
+      } else {
+        setSyncStatus('Cloud KV belum diaktifkan di deploy ini. Gunakan "Unduh Backup JSON" di bawah untuk pindah perangkat.');
+      }
+    } catch {
+      setSyncStatus('Mode offline / statis: Cloud KV belum aktif. Gunakan "Unduh Backup JSON".');
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleCloudPull = async () => {
+    setSyncBusy(true);
+    setSyncStatus(null);
+    try {
+      const res = await fetch(`/api/sync?code=${encodeURIComponent(syncCode)}`);
+      if (res.ok) {
+        const text = await res.text();
+        const result = importAllProgressJson(text);
+        setSyncStatus(result.message);
+      } else {
+        setSyncStatus('Belum ada data Cloud KV untuk kode ini atau binding belum aktif.');
+      }
+    } catch {
+      setSyncStatus('Tidak dapat terhubung ke Cloud KV.');
+    } finally {
+      setSyncBusy(false);
+    }
+  };
 
   useEffect(() => {
     const on = () => setOnline(true);
@@ -241,6 +304,97 @@ export function ProfileDashboardView({
             <span>{backupStatus.text}</span>
           </div>
         )}
+      </div>
+
+      {/* Cloud Sync (Cloudflare KV ready) (#36) */}
+      <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <Cloud className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+          <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+            Sinkronisasi Cloud Lintas Perangkat (Cloudflare KV)
+          </h3>
+        </div>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+          Gunakan kode sinkron yang sama di HP & laptop untuk menyimpan/memulihkan progres melalui endpoint <code className="rounded bg-stone-100 px-1 py-0.5 text-[11px] dark:bg-slate-800">/api/sync</code>.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={syncCode}
+            onChange={(e) => {
+              const v = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+              setSyncCode(v);
+              try {
+                localStorage.setItem('nahwu-lab-sync-code', v);
+              } catch {
+                // ignore
+              }
+            }}
+            aria-label="Kode sinkronisasi Cloud"
+            className="w-44 rounded-xl border border-stone-300 bg-[#FAF9F6] px-3 py-2 font-mono text-xs font-bold tracking-wider text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+          />
+          <button
+            type="button"
+            disabled={syncBusy}
+            onClick={handleCloudPush}
+            className="cursor-pointer inline-flex items-center gap-1 rounded-xl bg-sky-600 px-3 py-2 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-60"
+          >
+            <Cloud className="h-3.5 w-3.5" /> Simpan Cloud
+          </button>
+          <button
+            type="button"
+            disabled={syncBusy}
+            onClick={handleCloudPull}
+            className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-[#FAF9F6] px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Tarik Cloud
+          </button>
+        </div>
+        {syncStatus && (
+          <p className="mt-2.5 rounded-xl bg-sky-50 px-3 py-2 text-[11px] font-semibold text-sky-900 dark:bg-sky-950/50 dark:text-sky-200">
+            {syncStatus}
+          </p>
+        )}
+      </div>
+
+      {/* Browser Bookmarklet (#35) */}
+      <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <Bookmark className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+            Bookmarklet “Bedah di Nahwu Lab” (Situs Mana Saja)
+          </h3>
+        </div>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+          Blok teks Arab di <strong>Syamilah, Quran.com, berita, atau X/Twitter</strong>, lalu klik bookmarklet ini untuk langsung membuka <em>Bedah I’rab Bebas</em> dengan teks terisi otomatis!
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <a
+            href={bookmarkletHref}
+            onClick={(e) => {
+              e.preventDefault();
+              navigator.clipboard?.writeText(bookmarkletHref);
+              setBmCopied(true);
+              setTimeout(() => setBmCopied(false), 2000);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700"
+            title="Seret tombol ini ke bilah bookmark browser"
+          >
+            <Bookmark className="h-3.5 w-3.5" /> Bedah di Nahwu Lab
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(bookmarkletHref);
+              setBmCopied(true);
+              setTimeout(() => setBmCopied(false), 2000);
+            }}
+            className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-[#FAF9F6] px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <Copy className="h-3.5 w-3.5" />
+            {bmCopied ? 'Kode Disalin!' : 'Salin Kode Bookmarklet'}
+          </button>
+        </div>
       </div>
     </div>
   );

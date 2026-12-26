@@ -1,10 +1,18 @@
+export interface NahwuBridgeInfo {
+  transitivity: 'Muta’addi (Butuh Maf’ul)' | 'Lazim (Tanpa Maf’ul)' | 'Muta’addi 2 Maf’ul';
+  isimFailExampleAr: string;
+  isimFailNoteId: string;
+  syntaxTipId: string;
+}
+
 export interface VerbPreset {
   id: string;
   label: string;
   babLabel: string;
-  category: 'shahih' | 'mutal' | 'mazid';
+  category: 'shahih' | 'mutal' | 'mahmuz-lafif' | 'mazid' | 'rubai';
   meaningId: string;
   rootAr: string;
+  nahwuBridge?: NahwuBridgeInfo;
   istilahi: {
     madhiMaruf: string;
     mudhariMaruf: string;
@@ -278,5 +286,139 @@ export const VERB_PRESETS: VerbPreset[] = [
   {
     ...generateCustomShahih('غ', 'ف', 'ر', 'istafala'),
     id: 'istaghfara', label: 'اِسْتَغْفَرَ', meaningId: 'Memohon ampun', babLabel: 'Mazid Bab X: اِسْتَفْعَلَ - يَسْتَفْعِلُ',
+    nahwuBridge: {
+      transitivity: 'Muta’addi (Butuh Maf’ul)',
+      isimFailExampleAr: 'وَالْمُسْتَغْفِرِينَ بِالْأَسْحَارِ',
+      isimFailNoteId: 'Isim fa’il pola مُسْتَفْعِل beramal seperti fi’ilnya ketika diberi ال.',
+      syntaxTipId: 'Mashdar اِسْتِغْفَارًا bisa menjadi Maf’ul Mutlaq atau Maf’ul li-Ajlih.',
+    },
+  },
+  // === MAHMUZ & LAFIF (pola linuxscout/qutrub) ===
+  {
+    id: 'akala', label: 'أَكَلَ', babLabel: 'Mahmuz al-Fa’ (مَهْمُوز الْفَاء): أَكَلَ - يَأْكُلُ', category: 'mahmuz-lafif',
+    meaningId: 'Makan', rootAr: 'أ ك ل',
+    nahwuBridge: {
+      transitivity: 'Muta’addi (Butuh Maf’ul)',
+      isimFailExampleAr: 'زَيْدٌ آكِلٌ طَعَامَهُ',
+      isimFailNoteId: 'Isim fa’il آكِلٌ (dengan maddah) dapat menashabkan maf’ul bih طَعَامَهُ.',
+      syntaxTipId: 'Fi’il amr-nya مُشَدَّدُ الحذف: كُلْ (hamzah awal dibuang karena terlalu sering dipakai).',
+    },
+    istilahi: {
+      madhiMaruf: 'أَكَلَ', mudhariMaruf: 'يَأْكُلُ', madhiMajhul: 'أُكِلَ', mudhariMajhul: 'يُؤْكَلُ',
+      mashdar: 'أَكْلًا', isimFail: 'آكِلٌ', isimMaful: 'مَأْكُولٌ',
+      amr: 'كُلْ', nahyi: 'لَا تَأْكُلْ', isimMakan: 'مَأْكَلٌ',
+    },
+    madhi14: ['أَكَلَ','أَكَلَا','أَكَلُوا','أَكَلَتْ','أَكَلَتَا','أَكَلْنَ','أَكَلْتَ','أَكَلْتُمَا','أَكَلْتُمْ','أَكَلْتِ','أَكَلْتُمَا','أَكَلْتُنَّ','أَكَلْتُ','أَكَلْنَا'],
+    mudhari14: ['يَأْكُلُ','يَأْكُلَانِ','يَأْكُلُونَ','تَأْكُلُ','تَأْكُلَانِ','يَأْكُلْنَ','تَأْكُلُ','تَأْكُلَانِ','تَأْكُلُونَ','تَأْكُلِينَ','تَأْكُلَانِ','تَأْكُلْنَ','آكُلُ','نَأْكُلُ'],
+    amr6: [{dhamir:'أَنْتَ',form:'كُلْ'},{dhamir:'أَنْتُمَا',form:'كُلَا'},{dhamir:'أَنْتُمْ',form:'كُلُوا'},{dhamir:'أَنْتِ',form:'كُلِي'},{dhamir:'أَنْتُمَا (ث)',form:'كُلَا'},{dhamir:'أَنْتُنَّ',form:'كُلْنَ'}],
+  },
+  {
+    id: 'saala', label: 'سَأَلَ', babLabel: 'Mahmuz al-‘Ain (مَهْمُوز الْعَيْن): سَأَلَ - يَسْأَلُ', category: 'mahmuz-lafif',
+    meaningId: 'Bertanya / Meminta', rootAr: 'س أ ل',
+    nahwuBridge: {
+      transitivity: 'Muta’addi 2 Maf’ul',
+      isimFailExampleAr: 'وَأَمَّا السَّائِلَ فَلَا تَنْهَرْ',
+      isimFailNoteId: 'Isim fa’il السَّائِلَ berhak menashabkan objek pertanyaan bila bertanwin/ber-ال.',
+      syntaxTipId: 'سَأَلَ dapat memiliki 2 Maf’ul Bih: سَأَلْتُ اللَّهَ الْجَنَّةَ.',
+    },
+    istilahi: {
+      madhiMaruf: 'سَأَلَ', mudhariMaruf: 'يَسْأَلُ', madhiMajhul: 'سُئِلَ', mudhariMajhul: 'يُسْأَلُ',
+      mashdar: 'سُؤَالًا', isimFail: 'سَائِلٌ', isimMaful: 'مَسْؤُولٌ',
+      amr: 'اِسْأَلْ / سَلْ', nahyi: 'لَا تَسْأَلْ', isimMakan: 'مَسْأَلَةٌ',
+    },
+    madhi14: ['سَأَلَ','سَأَلَا','سَأَلُوا','سَأَلَتْ','سَأَلَتَا','سَأَلْنَ','سَأَلْتَ','سَأَلْتُمَا','سَأَلْتُمْ','سَأَلْتِ','سَأَلْتُمَا','سَأَلْتُنَّ','سَأَلْتُ','سَأَلْنَا'],
+    mudhari14: ['يَسْأَلُ','يَسْأَلَانِ','يَسْأَلُونَ','تَسْأَلُ','تَسْأَلَانِ','يَسْأَلْنَ','تَسْأَلُ','تَسْأَلَانِ','تَسْأَلُونَ','تَسْأَلِينَ','تَسْأَلَانِ','تَسْأَلْنَ','أَسْأَلُ','نَسْأَلُ'],
+    amr6: [{dhamir:'أَنْتَ',form:'اِسْأَلْ'},{dhamir:'أَنْتُمَا',form:'اِسْأَلَا'},{dhamir:'أَنْتُمْ',form:'اِسْأَلُوا'},{dhamir:'أَنْتِ',form:'اِسْأَلِي'},{dhamir:'أَنْتُمَا (ث)',form:'اِسْأَلَا'},{dhamir:'أَنْتُنَّ',form:'اِسْأَلْنَ'}],
+  },
+  {
+    id: 'qaraa', label: 'قَرَأَ', babLabel: 'Mahmuz al-Lam (مَهْمُوز اللَّام): قَرَأَ - يَقْرَأُ', category: 'mahmuz-lafif',
+    meaningId: 'Membaca', rootAr: 'ق ر أ',
+    nahwuBridge: {
+      transitivity: 'Muta’addi (Butuh Maf’ul)',
+      isimFailExampleAr: 'زَيْدٌ قَارِئٌ الْقُرْآنَ',
+      isimFailNoteId: 'Isim fa’il قَارِئٌ rafa’ dengan dhammah; bila bersandar jadi قَارِئُ الْقُرْآنِ.',
+      syntaxTipId: 'Saat majzum: لَمْ يَقْرَأْ (sukun di atas hamzah, bukan membuang hamzah!).',
+    },
+    istilahi: {
+      madhiMaruf: 'قَرَأَ', mudhariMaruf: 'يَقْرَأُ', madhiMajhul: 'قُرِئَ', mudhariMajhul: 'يُقْرَأُ',
+      mashdar: 'قِرَاءَةً', isimFail: 'قَارِئٌ', isimMaful: 'مَقْرُوءٌ',
+      amr: 'اِقْرَأْ', nahyi: 'لَا تَقْرَأْ', isimMakan: 'مَقْرَأٌ',
+    },
+    madhi14: ['قَرَأَ','قَرَآ','قَرَؤُوا','قَرَأَتْ','قَرَأَتَا','قَرَأْنَ','قَرَأْتَ','قَرَأْتُمَا','قَرَأْتُمْ','قَرَأْتِ','قَرَأْتُمَا','قَرَأْتُنَّ','قَرَأْتُ','قَرَأْنَا'],
+    mudhari14: ['يَقْرَأُ','يَقْرَآنِ','يَقْرَؤُونَ','تَقْرَأُ','تَقْرَآنِ','يَقْرَأْنَ','تَقْرَأُ','تَقْرَآنِ','تَقْرَؤُونَ','تَقْرَئِينَ','تَقْرَآنِ','تَقْرَأْنَ','أَقْرَأُ','نَقْرَأُ'],
+    amr6: [{dhamir:'أَنْتَ',form:'اِقْرَأْ'},{dhamir:'أَنْتُمَا',form:'اِقْرَآ'},{dhamir:'أَنْتُمْ',form:'اِقْرَؤُوا'},{dhamir:'أَنْتِ',form:'اِقْرَئِي'},{dhamir:'أَنْتُمَا (ث)',form:'اِقْرَآ'},{dhamir:'أَنْتُنَّ',form:'اِقْرَأْنَ'}],
+  },
+  {
+    id: 'waqa', label: 'وَقَى', babLabel: 'Lafif Mafruq (لَفِيف مَفْرُوق): وَقَى - يَقِي', category: 'mahmuz-lafif',
+    meaningId: 'Menjaga / Melindungi', rootAr: 'و ق ي',
+    nahwuBridge: {
+      transitivity: 'Muta’addi 2 Maf’ul',
+      isimFailExampleAr: 'رَبَّنَا قِنَا عَذَابَ النَّارِ',
+      isimFailNoteId: 'Isim fa’il وَاقٍ (isim manqush) rafa’/jar dengan tanda muqaddarah.',
+      syntaxTipId: 'Fi’il amr paling unik dalam Bahasa Arab: hanya 1 huruf قِ (jaga!) atau قُوا (QS. At-Tahrim: 6).',
+    },
+    istilahi: {
+      madhiMaruf: 'وَقَى', mudhariMaruf: 'يَقِي', madhiMajhul: 'وُقِيَ', mudhariMajhul: 'يُوقَى',
+      mashdar: 'وِقَايَةً', isimFail: 'وَاقٍ', isimMaful: 'مَوْقِيٌّ',
+      amr: 'قِ', nahyi: 'لَا تَقِ', isimMakan: 'مَوْقًى',
+    },
+    madhi14: ['وَقَى','وَقَيَا','وَقَوْا','وَقَتْ','وَقَتَا','وَقَيْنَ','وَقَيْتَ','وَقَيْتُمَا','وَقَيْتُمْ','وَقَيْتِ','وَقَيْتُمَا','وَقَيْتُنَّ','وَقَيْتُ','وَقَيْنَا'],
+    mudhari14: ['يَقِي','يَقِيَانِ','يَقُونَ','تَقِي','تَقِيَانِ','يَقِينَ','تَقِي','تَقِيَانِ','تَقُونَ','تَقِينَ','تَقِيَانِ','تَقِينَ','أَقِي','نَقِي'],
+    amr6: [{dhamir:'أَنْتَ',form:'قِ'},{dhamir:'أَنْتُمَا',form:'قِيَا'},{dhamir:'أَنْتُمْ',form:'قُوا'},{dhamir:'أَنْتِ',form:'قِي'},{dhamir:'أَنْتُمَا (ث)',form:'قِيَا'},{dhamir:'أَنْتُنَّ',form:'قِينَ'}],
+  },
+  {
+    id: 'tawa', label: 'طَوَى', babLabel: 'Lafif Maqrun (لَفِيف مَقْرُون): طَوَى - يَطْوِي', category: 'mahmuz-lafif',
+    meaningId: 'Melipat / Menggulung', rootAr: 'ط و ي',
+    nahwuBridge: {
+      transitivity: 'Muta’addi (Butuh Maf’ul)',
+      isimFailExampleAr: 'يَوْمَ نَطْوِي السَّمَاءَ كَطَيِّ السِّجِلِّ',
+      isimFailNoteId: 'Isim fa’il طَاوٍ dibuang ya-nya saat rafa’/jar nakirah.',
+      syntaxTipId: 'Saat majzum: لَمْ يَطْوِ (hanya huruf ‘illat terakhir yang dibuang, Waw tengah tetap).',
+    },
+    istilahi: {
+      madhiMaruf: 'طَوَى', mudhariMaruf: 'يَطْوِي', madhiMajhul: 'طُوِيَ', mudhariMajhul: 'يُطْوَى',
+      mashdar: 'طَيًّا', isimFail: 'طَاوٍ', isimMaful: 'مَطْوِيٌّ',
+      amr: 'اِطْوِ', nahyi: 'لَا تَطْوِ', isimMakan: 'مَطْوًى',
+    },
+    madhi14: ['طَوَى','طَوَيَا','طَوَوْا','طَوَتْ','طَوَتَا','طَوَيْنَ','طَوَيْتَ','طَوَيْتُمَا','طَوَيْتُمْ','طَوَيْتِ','طَوَيْتُمَا','طَوَيْتُنَّ','طَوَيْتُ','طَوَيْنَا'],
+    mudhari14: ['يَطْوِي','يَطْوِيَانِ','يَطْوُونَ','تَطْوِي','تَطْوِيَانِ','يَطْوِينَ','تَطْوِي','تَطْوِيَانِ','تَطْوُونَ','تَطْوِينَ','تَطْوِيَانِ','تَطْوِينَ','أَطْوِي','نَطْوِي'],
+    amr6: [{dhamir:'أَنْتَ',form:'اِطْوِ'},{dhamir:'أَنْتُمَا',form:'اِطْوِيَا'},{dhamir:'أَنْتُمْ',form:'اِطْوُوا'},{dhamir:'أَنْتِ',form:'اِطْوِي'},{dhamir:'أَنْتُمَا (ث)',form:'اِطْوِيَا'},{dhamir:'أَنْتُنَّ',form:'اِطْوِينَ'}],
+  },
+  // === RUBA'I MUJARRAD & MAZID ===
+  {
+    id: 'dahraja', label: 'دَحْرَجَ', babLabel: 'Ruba’i Mujarrad (رُبَاعِي مُجَرَّد): فَعْلَلَ - يُفَعْلِلُ', category: 'rubai',
+    meaningId: 'Menggelindingkan', rootAr: 'د ح ر ج',
+    nahwuBridge: {
+      transitivity: 'Muta’addi (Butuh Maf’ul)',
+      isimFailExampleAr: 'زَيْدٌ مُدَحْرِجٌ الْكُرَةَ',
+      isimFailNoteId: 'Isim fa’il Ruba’i selalu berawalan مَضْمُومُ المِيمِ (مُـ) dengan kasrah sebelum akhir.',
+      syntaxTipId: 'Mudhari’ Ruba’i selalu diawali dhammah (يُـ): يُدَحْرِجُ, sama seperti Mazid 4 huruf.',
+    },
+    istilahi: {
+      madhiMaruf: 'دَحْرَجَ', mudhariMaruf: 'يُدَحْرِجُ', madhiMajhul: 'دُحْرِجَ', mudhariMajhul: 'يُدَحْرَجُ',
+      mashdar: 'دَحْرَجَةً / دِحْرَاجًا', isimFail: 'مُدَحْرِجٌ', isimMaful: 'مُدَحْرَجٌ',
+      amr: 'دَحْرِجْ', nahyi: 'لَا تُدَحْرِجْ', isimMakan: 'مُدَحْرَجٌ',
+    },
+    madhi14: ['دَحْرَجَ','دَحْرَجَا','دَحْرَجُوا','دَحْرَجَتْ','دَحْرَجَتَا','دَحْرَجْنَ','دَحْرَجْتَ','دَحْرَجْتُمَا','دَحْرَجْتُمْ','دَحْرَجْتِ','دَحْرَجْتُمَا','دَحْرَجْتُنَّ','دَحْرَجْتُ','دَحْرَجْنَا'],
+    mudhari14: ['يُدَحْرِجُ','يُدَحْرِجَانِ','يُدَحْرِجُونَ','تُدَحْرِجُ','تُدَحْرِجَانِ','يُدَحْرِجْنَ','تُدَحْرِجُ','تُدَحْرِجَانِ','تُدَحْرِجُونَ','تُدَحْرِجِينَ','تُدَحْرِجَانِ','تُدَحْرِجْنَ','أُدَحْرِجُ','نُدَحْرِجُ'],
+    amr6: [{dhamir:'أَنْتَ',form:'دَحْرِجْ'},{dhamir:'أَنْتُمَا',form:'دَحْرِجَا'},{dhamir:'أَنْتُمْ',form:'دَحْرِجُوا'},{dhamir:'أَنْتِ',form:'دَحْرِجِي'},{dhamir:'أَنْتُمَا (ث)',form:'دَحْرِجَا'},{dhamir:'أَنْتُنَّ',form:'دَحْرِجْنَ'}],
+  },
+  {
+    id: 'tadahraja', label: 'تَدَحْرَجَ', babLabel: 'Ruba’i Mazid (تَفَعْلَلَ - يَتَفَعْلَلُ)', category: 'rubai',
+    meaningId: 'Tergelinding (muthawa’ah)', rootAr: 'د ح ر ج',
+    nahwuBridge: {
+      transitivity: 'Lazim (Tanpa Maf’ul)',
+      isimFailExampleAr: 'تَدَحْرَجَتِ الْكُرَةُ',
+      isimFailNoteId: 'Pola تَفَعْلَلَ bersifat muthawa’ah (refleksif) sehingga tidak butuh maf’ul bih.',
+      syntaxTipId: 'Isim setelahnya dalam jumlah fi’liyyah langsung menjadi Fa’il (marfu’).',
+    },
+    istilahi: {
+      madhiMaruf: 'تَدَحْرَجَ', mudhariMaruf: 'يَتَدَحْرَجُ', madhiMajhul: 'تُدُحْرِجَ', mudhariMajhul: 'يُتَدَحْرَجُ',
+      mashdar: 'تَدَحْرُجًا', isimFail: 'مُتَدَحْرِجٌ', isimMaful: 'مُتَدَحْرَجٌ',
+      amr: 'تَدَحْرَجْ', nahyi: 'لَا تَتَدَحْرَجْ', isimMakan: 'مُتَدَحْرَجٌ',
+    },
+    madhi14: ['تَدَحْرَجَ','تَدَحْرَجَا','تَدَحْرَجُوا','تَدَحْرَجَتْ','تَدَحْرَجَتَا','تَدَحْرَجْنَ','تَدَحْرَجْتَ','تَدَحْرَجْتُمَا','تَدَحْرَجْتُمْ','تَدَحْرَجْتِ','تَدَحْرَجْتُمَا','تَدَحْرَجْتُنَّ','تَدَحْرَجْتُ','تَدَحْرَجْنَا'],
+    mudhari14: ['يَتَدَحْرَجُ','يَتَدَحْرَجَانِ','يَتَدَحْرَجُونَ','تَتَدَحْرَجُ','تَتَدَحْرَجَانِ','يَتَدَحْرَجْنَ','تَتَدَحْرَجُ','تَتَدَحْرَجَانِ','تَتَدَحْرَجُونَ','تَتَدَحْرَجِينَ','تَتَدَحْرَجَانِ','تَتَدَحْرَجْنَ','أَتَدَحْرَجُ','نَتَدَحْرَجُ'],
+    amr6: [{dhamir:'أَنْتَ',form:'تَدَحْرَجْ'},{dhamir:'أَنْتُمَا',form:'تَدَحْرَجَا'},{dhamir:'أَنْتُمْ',form:'تَدَحْرَجُوا'},{dhamir:'أَنْتِ',form:'تَدَحْرَجِي'},{dhamir:'أَنْتُمَا (ث)',form:'تَدَحْرَجَا'},{dhamir:'أَنْتُنَّ',form:'تَدَحْرَجْنَ'}],
   },
 ];

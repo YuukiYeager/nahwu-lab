@@ -9,10 +9,12 @@ import {
   Sparkles,
   BookOpen,
   Quote,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { KHILAF_ISSUES } from '../data/khilafIssues';
 import type { KhilafIssue } from '../types/nahwu';
 import { speakArabic } from '../utils/arabic';
+import type { PosterPayload } from '../utils/posterGenerator';
 
 const CATEGORY_LABELS: Record<KhilafIssue['category'], string> = {
   pondasi: 'Pondasi & Isytiqaq',
@@ -44,11 +46,13 @@ function loadKhilafAnswers(): Record<string, number> {
 interface KhilafArenaViewProps {
   onEarnXp: (key: string, amount: number) => void;
   initialIssueId?: string | null;
+  onOpenPoster?: (payload: PosterPayload) => void;
 }
 
 export function KhilafArenaView({
   onEarnXp,
   initialIssueId,
+  onOpenPoster,
 }: KhilafArenaViewProps) {
   const [category, setCategory] = useState<KhilafIssue['category'] | 'all'>('all');
   const [query, setQuery] = useState('');
@@ -282,14 +286,38 @@ export function KhilafArenaView({
                   “{activeIssue.exampleTranslationId}”
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => speakArabic(activeIssue.exampleAr)}
-                className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
-              >
-                <Volume2 className="h-4 w-4" />
-                Dengar Contoh
-              </button>
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                {onOpenPoster && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenPoster({
+                        badge: `Khilaf Nahwu • ${activeIssue.masalahNumber}`,
+                        title: activeIssue.titleId,
+                        arabicHero: activeIssue.exampleAr,
+                        subtitle: activeIssue.exampleTranslationId,
+                        blocks: [
+                          { label: 'Mazhab Bashrah', value: activeIssue.bashrah.stanceId, accent: '#059669' },
+                          { label: 'Mazhab Kufah', value: activeIssue.kufah.stanceId, accent: '#E11D48' },
+                          { label: 'Tarjih', value: activeIssue.tarjihId, accent: '#4F46E5' },
+                        ],
+                        footerCitation: activeIssue.citations[0]?.title ?? 'Al-Inshaf fi Masa’il al-Khilaf',
+                      })
+                    }
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" /> Poster
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => speakArabic(activeIssue.exampleAr)}
+                  className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
+                >
+                  <Volume2 className="h-4 w-4" />
+                  Dengar Contoh
+                </button>
+              </div>
             </div>
 
             {/* Verbatim Al-Inshaf Quote (if present) */}

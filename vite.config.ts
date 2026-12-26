@@ -36,8 +36,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['**/vendor-ocr*.js'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
@@ -86,6 +87,19 @@ export default defineConfig({
           }
           if (id.includes('node_modules/ts-fsrs')) {
             return 'vendor-fsrs';
+          }
+          if (id.includes('node_modules/tesseract.js')) {
+            return 'vendor-ocr';
+          }
+          if (
+            id.includes('src/data/arabicRootsLexicon') ||
+            id.includes('src/data/alMiftahCases') ||
+            id.includes('src/data/gradedStories') ||
+            id.includes('src/data/dualPaneTexts') ||
+            id.includes('src/data/speedDrillBank') ||
+            id.includes('src/data/syawahidPoetry')
+          ) {
+            return 'data-wave2';
           }
           if (id.includes('src/data/deepLevel1')) return 'data-deep1';
           if (id.includes('src/data/deepLevel2')) return 'data-deep2';

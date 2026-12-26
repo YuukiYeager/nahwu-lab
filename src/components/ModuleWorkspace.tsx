@@ -21,11 +21,13 @@ import {
   Printer,
   NotebookPen,
   Save,
+  Download,
 } from 'lucide-react';
 import type { ModuleDeepStudy, NahwuModule } from '../types/nahwu';
 import { loadDeepStudy } from '../data/deepStudyRegistry';
 import { speakArabic } from '../utils/arabic';
 import { getModuleNote, saveModuleNote } from '../utils/activityStore';
+import { exportModuleToAnkiTsv } from '../utils/ankiExporter';
 import { TapToIrabLab } from './TapToIrabLab';
 import { HarakatSandbox } from './HarakatSandbox';
 import { SyntaxTreeView } from './SyntaxTreeView';
@@ -136,6 +138,15 @@ export function ModuleWorkspace({
           </button>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => exportModuleToAnkiTsv(module)}
+              className="no-print cursor-pointer inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+              title="Ekspor kartu bab ini ke Anki (.txt TSV)"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Anki</span>
+            </button>
             <button
               type="button"
               onClick={() => window.print()}

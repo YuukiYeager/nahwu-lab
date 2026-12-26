@@ -20,6 +20,7 @@ import {
   Compass,
   ScrollText,
   Languages,
+  BookA,
 } from 'lucide-react';
 import { LEVELS, SHAMELA_NAHWU_BOOKS } from './data/shamelaLibrary';
 import { ALL_MODULES, getModulesByLevel } from './data/curriculum';
@@ -28,6 +29,7 @@ import { MUGHNI_PARTICLES } from './data/mughniParticles';
 import type { LevelId } from './types/nahwu';
 import type { StudioTabId } from './components/StudioHubView';
 import type { ReferenceTabId } from './components/ReferenceHubView';
+import type { PosterPayload } from './utils/posterGenerator';
 import {
   FONT_KEY,
   PROGRESS_KEY,
@@ -59,6 +61,12 @@ const GlobalSearchModal = lazy(() =>
 );
 const PlacementTestModal = lazy(() =>
   import('./components/PlacementTestModal').then((m) => ({ default: m.PlacementTestModal }))
+);
+const RootLexiconDrawer = lazy(() =>
+  import('./components/RootLexiconDrawer').then((m) => ({ default: m.RootLexiconDrawer }))
+);
+const PosterExportModal = lazy(() =>
+  import('./components/PosterExportModal').then((m) => ({ default: m.PosterExportModal }))
 );
 
 type MainPage = 'curriculum' | 'studio' | 'reference' | 'flashcards' | 'profile';
@@ -112,7 +120,37 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [placementOpen, setPlacementOpen] = useState(false);
   const [displayMenuOpen, setDisplayMenuOpen] = useState(false);
+  const [lexiconOpen, setLexiconOpen] = useState(false);
+  const [lexiconWord, setLexiconWord] = useState('الْعِلْمُ');
+  const [posterPayload, setPosterPayload] = useState<PosterPayload | null>(null);
+  const [incomingIrabText, setIncomingIrabText] = useState<string | null>(null);
+  const [incomingDuelCode, setIncomingDuelCode] = useState<string | null>(null);
   const displayMenuRef = useRef<HTMLDivElement>(null);
+
+  // Consume URL query params (?irab= for Bookmarklet, ?duel= for Duel Challenge)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const irabParam = params.get('irab');
+      const duelParam = params.get('duel');
+      if (irabParam && irabParam.trim()) {
+        setIncomingIrabText(irabParam.trim());
+        setStudioTab('free');
+        setPage('studio');
+      } else if (duelParam && duelParam.trim()) {
+        setIncomingDuelCode(duelParam.trim());
+        setStudioTab('duel');
+        setPage('studio');
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleLookupWord = (word: string) => {
+    setLexiconWord(word);
+    setLexiconOpen(true);
+  };
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
@@ -358,7 +396,7 @@ export default function App() {
                 </span>
               </div>
               <p className="hidden whitespace-nowrap text-[10px] font-medium text-slate-500 xl:block dark:text-slate-400">
-                {ALL_MODULES.length} Bab • {KHILAF_ISSUES.length} Khilaf • 8 Lab • {SHAMELA_NAHWU_BOOKS.length} Kitab
+                {ALL_MODULES.length} Bab • {KHILAF_ISSUES.length} Khilaf • 13 Lab • {SHAMELA_NAHWU_BOOKS.length} Kitab
               </p>
             </div>
           </button>
@@ -400,6 +438,16 @@ export default function App() {
               <kbd className="hidden whitespace-nowrap rounded bg-white px-1.5 py-0.5 text-[9px] font-bold leading-none text-slate-400 ring-1 ring-stone-200 xl:inline-block dark:bg-slate-900 dark:ring-slate-700">
                 Ctrl K
               </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLexiconOpen(true)}
+              aria-label="Mu’jam Akar Kata"
+              title="Kamus Akar Kata Arab (Mu’jam)"
+              className="cursor-pointer inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-800 transition-colors hover:border-amber-400 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+            >
+              <BookA className="h-3.5 w-3.5" />
             </button>
 
             {/* Display & Audio Popover */}
@@ -561,7 +609,14 @@ export default function App() {
               }}
             />
           ) : page === 'studio' ? (
-            <StudioHubView initialTab={studioTab} onEarnXp={handleEarnXp} />
+            <StudioHubView
+              initialTab={studioTab}
+              initialIrabText={incomingIrabText}
+              incomingDuelCode={incomingDuelCode}
+              onEarnXp={handleEarnXp}
+              onLookupWord={handleLookupWord}
+              onOpenPoster={setPosterPayload}
+            />
           ) : page === 'reference' ? (
             <ReferenceHubView
               initialTab={referenceTab}
@@ -569,6 +624,7 @@ export default function App() {
               targetParticleId={targetParticleId}
               onEarnXp={handleEarnXp}
               onOpenModule={handleOpenModule}
+              onOpenPoster={setPosterPayload}
             />
           ) : page === 'flashcards' ? (
             <FlashcardDrillView onEarnXp={handleEarnXp} />
@@ -587,7 +643,7 @@ export default function App() {
                   <div className="lg:col-span-7">
                     <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-800 sm:px-3 sm:text-xs dark:border-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300">
                       <BookOpen className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
-                      <span>{ALL_MODULES.length} Bab Audah • {KHILAF_ISSUES.length} Khilaf • 8 Studio Lab • Offline PWA</span>
+                      <span>{ALL_MODULES.length} Bab • {KHILAF_ISSUES.length} Khilaf • 13 Studio Lab • OCR & Offline PWA</span>
                     </div>
 
                     <h1 className="mt-3 text-xl font-extrabold leading-snug tracking-tight text-slate-900 sm:mt-4 sm:text-3xl lg:text-4xl dark:text-white">
@@ -625,10 +681,12 @@ export default function App() {
                     {/* Quick Jump Shortcut Chips */}
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {([
-                        { label: 'Sorogan Kitab', icon: ScrollText, action: () => { setStudioTab('sorogan'); navigateTo('studio'); } },
-                        { label: 'Lab Tashrif', icon: Languages, action: () => { setStudioTab('tashrif'); navigateTo('studio'); } },
-                        { label: `Khilaf (${KHILAF_ISSUES.length})`, icon: Scale, action: () => { setReferenceTab('khilaf'); navigateTo('reference'); } },
-                        { label: 'Kamus Huruf', icon: BookOpen, action: () => { setReferenceTab('mughni'); navigateTo('reference'); } },
+                        { label: 'Al-Miftah', icon: Compass, action: () => { setStudioTab('almiftah'); navigateTo('studio'); } },
+                        { label: 'Cerita Klasik', icon: ScrollText, action: () => { setStudioTab('stories'); navigateTo('studio'); } },
+                        { label: 'Speed 60d', icon: Flame, action: () => { setStudioTab('speeddrill'); navigateTo('studio'); } },
+                        { label: 'Scan OCR', icon: Search, action: () => { setStudioTab('free'); navigateTo('studio'); } },
+                        { label: 'Mindmap', icon: GitBranch, action: () => { setReferenceTab('mindmap'); navigateTo('reference'); } },
+                        { label: 'Duel Teman', icon: Languages, action: () => { setStudioTab('duel'); navigateTo('studio'); } },
                       ] as const).map((chip) => {
                         const Icon = chip.icon;
                         return (
@@ -996,6 +1054,27 @@ export default function App() {
               setSelectedLevel(lv);
               navigateTo('curriculum');
             }}
+          />
+        </Suspense>
+      )}
+
+      {/* Global Tap-Any-Word Root Lexicon Drawer (#22) */}
+      {lexiconOpen && (
+        <Suspense fallback={null}>
+          <RootLexiconDrawer
+            isOpen={lexiconOpen}
+            initialWord={lexiconWord}
+            onClose={() => setLexiconOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* Global Poster Infographic PNG Exporter (#34) */}
+      {posterPayload && (
+        <Suspense fallback={null}>
+          <PosterExportModal
+            payload={posterPayload}
+            onClose={() => setPosterPayload(null)}
           />
         </Suspense>
       )}

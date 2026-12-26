@@ -8,15 +8,17 @@ import {
   Volume2,
   ScrollText,
   RotateCcw,
+  BookA,
 } from 'lucide-react';
 import { SOROGAN_TEXTS, type SoroganWord } from '../data/soroganTexts';
 import { speakArabic } from '../utils/arabic';
 
 interface SoroganKitabLabProps {
   onEarnXp: (key: string, amount: number) => void;
+  onLookupWord?: (word: string) => void;
 }
 
-export function SoroganKitabLab({ onEarnXp }: SoroganKitabLabProps) {
+export function SoroganKitabLab({ onEarnXp, onLookupWord }: SoroganKitabLabProps) {
   const [passageIdx, setPassageIdx] = useState(0);
   const [showPegon, setShowPegon] = useState(true);
   const [quizMode, setQuizMode] = useState(true);
@@ -219,14 +221,26 @@ export function SoroganKitabLab({ onEarnXp }: SoroganKitabLabProps) {
                 {selectedWord.ruleHintId}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => speakArabic(selectedWord.vocalized)}
-              className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              Lafalkan
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {onLookupWord && (
+                <button
+                  type="button"
+                  onClick={() => onLookupWord(selectedWord.vocalized)}
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                >
+                  <BookA className="h-3.5 w-3.5" />
+                  Akar
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => speakArabic(selectedWord.vocalized)}
+                className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                Lafalkan
+              </button>
+            </div>
           </div>
 
           {selectedWord.harakatChoices && quizMode && (

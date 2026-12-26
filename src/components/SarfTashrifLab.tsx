@@ -27,6 +27,7 @@ const BAB_OPTIONS: { id: MazidBabId; label: string }[] = [
 ];
 
 export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
+  const [catFilter, setCatFilter] = useState<'all' | VerbPreset['category']>('all');
   const [selectedId, setSelectedId] = useState<string>(VERB_PRESETS[0].id);
   const [useCustom, setUseCustom] = useState(false);
   const [rootF, setRootF] = useState('ف');
@@ -38,6 +39,11 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
   // Quiz state
   const [quizSeed, setQuizSeed] = useState(0);
   const [chosenOpt, setChosenOpt] = useState<string | null>(null);
+
+  const filteredPresets = useMemo(
+    () => (catFilter === 'all' ? VERB_PRESETS : VERB_PRESETS.filter((v) => v.category === catFilter)),
+    [catFilter]
+  );
 
   const verb: VerbPreset = useMemo(() => {
     if (useCustom) return generateCustomShahih(rootF, rootA, rootL, customBab);
@@ -115,9 +121,39 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
           </div>
         </div>
 
+        {/* Category Filter Pills */}
+        <div className="mt-3.5 flex gap-1 overflow-x-auto no-scrollbar pb-0.5">
+          {([
+            { id: 'all', label: `Semua (${VERB_PRESETS.length})` },
+            { id: 'shahih', label: 'Shahih' },
+            { id: 'mutal', label: 'Mu’tal' },
+            { id: 'mahmuz-lafif', label: 'Mahmuz & Lafif' },
+            { id: 'mazid', label: 'Mazid' },
+            { id: 'rubai', label: 'Ruba’i' },
+          ] as const).map((cf) => (
+            <button
+              key={cf.id}
+              type="button"
+              onClick={() => {
+                setCatFilter(cf.id);
+                setUseCustom(false);
+                const first = cf.id === 'all' ? VERB_PRESETS[0] : VERB_PRESETS.find((v) => v.category === cf.id);
+                if (first) setSelectedId(first.id);
+              }}
+              className={`cursor-pointer shrink-0 rounded-lg border px-2.5 py-1 text-[10px] font-bold whitespace-nowrap transition-colors ${
+                catFilter === cf.id
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300'
+                  : 'border-stone-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              {cf.label}
+            </button>
+          ))}
+        </div>
+
         {/* Preset Verbs Strip */}
-        <div className="mt-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
-          {VERB_PRESETS.map((v) => {
+        <div className="mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
+          {filteredPresets.map((v) => {
             const active = !useCustom && selectedId === v.id;
             return (
               <button
@@ -211,6 +247,26 @@ export function SarfTashrifLab({ onEarnXp }: SarfTashrifLabProps) {
           >
             <Volume2 className="h-3.5 w-3.5" /> Dengar
           </button>
+        </div>
+
+        {/* Jembatan Sharf -> Nahwu (shows on EVERY verb) */}
+        <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 text-xs dark:border-emerald-900/70 dark:bg-emerald-950/30">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+              Jembatan Sharf → Nahwu
+            </span>
+            <span className="font-bold text-emerald-900 dark:text-emerald-300">
+              {verb.nahwuBridge?.transitivity ?? (verb.category === 'mazid' ? 'Cenderung Muta’addi (Butuh Maf’ul)' : 'Kaidah Fi’il & Isim Musytaq')}
+            </span>
+          </div>
+          <div dir="rtl" className="font-arabic mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
+            {verb.nahwuBridge?.isimFailExampleAr ?? `${verb.istilahi.madhiMaruf} — ${verb.istilahi.isimFail} — ${verb.istilahi.mashdar}`}
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+            {verb.nahwuBridge
+              ? `${verb.nahwuBridge.isimFailNoteId} • Tip: ${verb.nahwuBridge.syntaxTipId}`
+              : `Isim Fa’il (${verb.istilahi.isimFail}) dapat beramal merafa’kan fa’il/menashabkan maf’ul bila bertanwin atau ber-ال, sedangkan Mashdar (${verb.istilahi.mashdar}) sering berperan sebagai Maf’ul Mutlaq.`}
+          </p>
         </div>
       </div>
 
