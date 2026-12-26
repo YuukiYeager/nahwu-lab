@@ -8,6 +8,18 @@
     --arabic-scale: 1;
   }
 
+  html[data-arabic-font="amiri"] {
+    --font-arabic: 'Amiri', 'Noto Naskh Arabic', serif;
+  }
+
+  html[data-arabic-font="scheherazade"] {
+    --font-arabic: 'Scheherazade New', 'Amiri', serif;
+  }
+
+  html[data-arabic-font="ibm"] {
+    --font-arabic: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif;
+  }
+
   html[data-arabic-scale="lg"] {
     --arabic-scale: 1.15;
   }
@@ -61,6 +73,15 @@ html.dark .bg-parchment-grid {
   background-image: radial-gradient(rgba(129, 140, 248, 0.12) 1px, transparent 1px);
 }
 
+/* Sleek hidden scrollbar for horizontal pill strips on mobile */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom slim scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -82,6 +103,40 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: #475569;
+}
+
+/* Print-friendly Cheat Sheet mode */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  html.dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .bg-parchment-grid {
+    background-image: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  section,
+  blockquote,
+  table,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

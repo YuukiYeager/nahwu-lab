@@ -18,10 +18,14 @@ import {
   Compass,
   Library,
   XCircle,
+  Printer,
+  NotebookPen,
+  Save,
 } from 'lucide-react';
 import type { ModuleDeepStudy, NahwuModule } from '../types/nahwu';
 import { loadDeepStudy } from '../data/deepStudyRegistry';
 import { speakArabic } from '../utils/arabic';
+import { getModuleNote, saveModuleNote } from '../utils/activityStore';
 import { TapToIrabLab } from './TapToIrabLab';
 import { HarakatSandbox } from './HarakatSandbox';
 import { SyntaxTreeView } from './SyntaxTreeView';
@@ -58,6 +62,20 @@ export function ModuleWorkspace({
   const [activeTab, setActiveTab] = useState<StudioTab>('kaidah');
   const [deepStudy, setDeepStudy] = useState<ModuleDeepStudy | null>(null);
   const [loadingDeep, setLoadingDeep] = useState(true);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState(() => getModuleNote(module.id));
+  const [noteSaved, setNoteSaved] = useState(false);
+
+  useEffect(() => {
+    setNoteText(getModuleNote(module.id));
+    setNoteSaved(false);
+  }, [module.id]);
+
+  const handleSaveNote = () => {
+    saveModuleNote(module.id, noteText);
+    setNoteSaved(true);
+    setTimeout(() => setNoteSaved(false), 1800);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -117,24 +135,72 @@ export function ModuleWorkspace({
             Kembali ke Kurikulum
           </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full border px-3 py-1 text-xs font-bold ${LEVEL_STYLES[module.level]}`}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="no-print cursor-pointer inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-bold text-slate-700 transition-colors hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              title="Cetak atau Simpan PDF ringkasan bab ini"
             >
-              Level {module.level} • Bab {module.level}.{module.order}
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Cetak PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setNoteOpen((o) => !o)}
+              className={`no-print cursor-pointer inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                noteOpen || noteText.trim()
+                  ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                  : 'border-stone-200 bg-[#FAF9F6] text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+              title="Catatan pribadi untuk bab ini"
+            >
+              <NotebookPen className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Catatan</span>
+            </button>
+            <span
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${LEVEL_STYLES[module.level]}`}
+            >
+              L{module.level} • Bab {module.level}.{module.order}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              <Clock className="h-3.5 w-3.5" />
-              {module.estimatedMinutes} menit
+            <span className="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 sm:inline-flex dark:bg-slate-800 dark:text-slate-300">
+              <Clock className="h-3 w-3" />
+              {module.estimatedMinutes} mnt
             </span>
             {isCompleted && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                <CheckCircle2 className="h-3 w-3" />
                 Selesai
               </span>
             )}
           </div>
         </div>
+
+        {/* Collapsible Personal Notes Pad */}
+        {noteOpen && (
+          <div className="no-print mt-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 dark:border-amber-900/70 dark:bg-amber-950/25">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold text-amber-900 dark:text-amber-300">
+                Catatan Belajar Pribadi — {module.titleId}
+              </span>
+              <button
+                type="button"
+                onClick={handleSaveNote}
+                className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-700"
+              >
+                <Save className="h-3 w-3" />
+                {noteSaved ? 'Tersimpan!' : 'Simpan'}
+              </button>
+            </div>
+            <textarea
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              rows={3}
+              placeholder="Tulis faedah dari guru, contoh tambahan, atau kaidah yang perlu dihafal di bab ini..."
+              className="mt-2 w-full rounded-xl border border-amber-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none dark:border-amber-900 dark:bg-slate-900 dark:text-slate-100"
+            />
+          </div>
+        )}
 
         <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>

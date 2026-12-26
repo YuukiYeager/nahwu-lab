@@ -1,23 +1,27 @@
-# Nahwu Lab (مختبر النحو) — Edisi Ensiklopedia Syamilah
+# Nahwu Lab (مختبر النحو) — Edisi Studio & Ensiklopedia Syamilah
 
-Aplikasi pembelajaran **Ilmu Nahwu interaktif dan ensiklopedis** yang merangkum seluruh cakupan bab **Audah al-Masalik ila Alfiyyah Ibn Malik (Jilid 1–4)**, **Al-Inshaf fi Masa'il al-Khilaf (Bashrah vs Kufah)**, **Mughni al-Labib**, **Al-Kitab Sibawayh**, I'rab Al-Qur'an terverifikasi, serta **84 kitab klasik Maktabah Syamilah** (`shamela.ws`, Kategori 31: النحو والصرف & إعراب القرآن).
+Aplikasi pembelajaran **Ilmu Nahwu, Sharaf, & Kitab Gundul interaktif** (*offline-ready PWA*) yang merangkum seluruh cakupan bab **Audah al-Masalik ila Alfiyyah Ibn Malik (Jilid 1–4)**, **Al-Inshaf fi Masa'il al-Khilaf (Bashrah vs Kufah)**, **Mughni al-Labib**, **Al-Kitab Sibawayh**, I'rab Al-Qur'an, dan **84 kitab klasik Maktabah Syamilah** (`shamela.ws`).
 
-## Cakupan Kurikulum & Fitur Utama
-- **36 Modul Bab Nahwu Ensiklopedis (3 Tingkatan — 100% Dilengkapi Dossier Mendalam):**
-  - **Level 1 — Mubtadi' (10 Bab):** Kalam & Pembagian Kata, Mu'rab-Mabni & Tanda I'rab, Mubtada' & Khabar, Fa'il & Na'ibul Fa'il, Nakirah & 7 Ma'rifah, Dhamir & 'Alam, Isyarah & Maushul, Fi'il Muta'addi & Lazim, 20 Huruf Jar, Al-Idhafah (Ma'nawiyyah vs Lafzhiyyah).
-  - **Level 2 — Mutawassith (13 Bab):** Nawasikh (Kana & Inna), Af'al al-Muqarabah & Ma al-Hijaziyyah, La an-Nafiyah lil-Jins, Zhanna (Ilgha' & Ta'liq) + A'lama (3 Maf'ul), Maf'ul li-Ajlih/Fih/Ma'ah, Al-Istitsna', Hal & Tamyiz, Kaidah 'Adad (1–1000) & Kam, Majrurat & Tawabi' Dasar, Na'at Sababi & 4 Badal, I'rab Mudhari', An Mudhmarah (Lam Juhud/Hatta/Fa' Sababiyyah), & 12 Adawat Syarth + 7 Kondisi Fa' Jaza'.
-  - **Level 3 — Mutaqaddim (13 Bab):** Isytighal & Tanazu', Mamnu' min ash-Sharf, 7+7 Jumlah Mughni al-Labib & Adab al-Mu'rib, Manhaj Sibawayh & Ushul Khilaf, 'Amal Mashdar/Isim Fa'il/Maf'ul, Uslub Ta'ajjub & Ni'ma/Bi'sa, Nida'/Istighatsah/Nudbah/Tarkhim, Ikhtishash/Tahdzir/Ighra', Shifah Musyabbahah & Isim Tafdhil, Asma' al-Af'al & Nun Taukid, Law/Amma/Lawla/Lawma, Hikayah/Ta'nits/Maqshur-Mamdud/Jamak Taksir, & Tashghir/Nasab/Waqf/Ha' as-Sakt.
-  - **Setiap Bab Memuat:** Komparasi definisi lintas kitab, matriks kaidah & syarat lengkap, nash verbatim Syamilah + tautan halaman langsung, pengecualian & dialek kabilah Arab (*Lughat*), kesalahan umum pelajar, tips baca kitab gundul, **Tap-to-I'rab** (Mode Gundul & Audio `ar-SA`), **Lab Harakat**, **Pohon I'rab Visual**, **Susun Kalimat**, dan **Kuis Mini-Boss**.
-- **Kamus Huruf & Partikel Multi-Makna (*Mughni al-Labib*):** 16 kelompok partikel krusial (`مَا، لَا، إِنْ/إِنَّ، أَنْ/أَنَّ، اللَّام، الْوَاو، الْفَاء، مِنْ، حَتَّى، إِذَا/إِذْ، لَمَّا، قَدْ، الْبَاء/عَلَى، أَيّ، أَوْ/أَمْ/بَلْ، مُذْ/مُنْذُ`) mencakup **64 fungsi I'rab** beserta trik cepat membedakannya.
-- **Arena Khilaf Nahwu (*Al-Inshaf*: Bashrah vs Kufah):** **24 perdebatan klasik utama** dengan nash verbatim, tokoh, dalil, tarjih ulama, dampak praktis saat meng-i'rab, audio contoh, dan kuis pemahaman.
-- **Kartu Hafalan Interaktif (Flashcard Drill):** 76 kartu hafalan otomatis dari seluruh matan 36 bab, 24 khilaf, dan 16 grup partikel dengan antrean *spaced-review*.
-- **Pustaka 84 Kitab Nahwu & I'rab Qur'an Syamilah:** Katalog terverifikasi dengan filter level, jenis kitab, dan tautan baca langsung ke `shamela.ws`.
-- **Responsif & Optimal Multi-Perangkat:** Code-splitting `React.lazy` & dynamic level imports, **Mode Gelap (Dark Mode)**, pengatur ukuran teks Arab (`A / A+ / A++`), pencarian global instan (`Ctrl+K`), dan **Mobile Bottom Navigation Bar**.
+## Fitur Lengkap
+- **Kurikulum 36 Bab Ensiklopedis (3 Level):** Definisi lintas kitab, matriks kaidah, nash verbatim Syamilah, pengecualian/dialek Arab, kesalahan umum, tips kitab gundul, **Cetak Ringkasan PDF**, **Catatan Belajar Pribadi**, **Tap-to-I'rab**, **Lab Harakat**, **Pohon I'rab RTL**, **Susun Kalimat**, dan **Kuis Mini-Boss**.
+- **8 Studio Lab Interaktif:**
+  1. **Tap-to-I'rab & Juz ‘Amma:** Panah lengkung SVG relasi **`‘Āmil → Ma‘mūl`**, Mode Gundul, navigasi keyboard, dan **Audio Murottal Qari Asli (EveryAyah)** untuk ayat Al-Qur'an (fallback TTS otomatis).
+  2. **Studio Sorogan Kitab Gundul:** 4 teks klasik (*Safinatun Najah*, *Arba'in Nawawi #1*, *Matan Taqrib*, *Ta'limul Muta'allim*) dengan toggle **Makna Gandul / Pegon** (*utawi / iku / sopo / ing*) & latihan tebak harakat langsung di paragraf.
+  3. **Lab Sharaf & Mesin Tashrif:** Tabel **Tashrif Istilahi** & **14 Dhamir Lughawi** (Shahih, Mudha'af, Mitsal, Ajwaf, Naqish, Mazid II–X, + akar kustom `ف-ع-ل`) & kuis acak.
+  4. **Pengupas Morfologi (*Morphological Peeler*):** Mengupas kata panjang Al-Qur'an/Kitab (*فَسَيَكْفِيكَهُمُ*, *أَنُلْزِمُكُمُوهَا*, dll.) lapis demi lapis dengan slider.
+  5. **Mini-Game Detektif Kesalahan I'rab:** 12 kasus jebakan harakat lintas level.
+  6. **Kalkulator & Simulator ‘Adad (1–9999):** Menghasilkan lafazh Arab berharakat lengkap sesuai kasus Rafa'/Nashab/Jar + langkah kaidah.
+  7. **Komparator Qira'at Mutawatir:** Perbandingan langsung dampak Qira'at Sab'ah terhadap I'rab & makna.
+  8. **Bedah I'rab Bebas & Latihan Baca Suara:** Parser kaidah lokal (offline) siap terhubung ke endpoint opsional Cloudflare Workers AI (`worker/index.ts`), plus latihan pengucapan via mikrofon (`ar-SA`).
+- **Pusat Referensi:** **24 Khilaf Al-Inshaf**, **Kamus Huruf Mughni al-Labib (16 grup / 64 fungsi)**, **Pohon 36 Bait Emas Alfiyyah**, dan **Pustaka 84 Kitab Syamilah**.
+- **Flashcard FSRS v6 (`ts-fsrs`):** Jadwal ulang otomatis (*Lupa / Sulit / Baik / Mudah*) tersimpan di `localStorage`.
+- **Profil, Gamifikasi & Utilitas:** **Gelar Santri**, **Daily Streak**, **Heatmap 90 Hari**, **Tes Penempatan (10 soal)**, **Ujian Akhir Level + Sertifikat Syahadah PNG**, **Backup/Restore JSON**, **Mode Gelap**, pilihan **Font Arab (`Amiri` / `Scheherazade New` / `IBM Plex Sans Arabic`)**, ukuran huruf (`A / A+ / A++`), kecepatan audio (`0.7× / 0.85× / 1.0×`), **Pencarian Global (`Ctrl+K`)**, dan **PWA Offline (`vite-plugin-pwa`)**.
 
 ## Pengembangan Lokal & Deploy Cloudflare Workers
 ```bash
 npm install
 npm run dev
+npm run typecheck
 npm run build
 ```
 Siap deploy langsung ke **Cloudflare Workers Static Assets** via `wrangler.jsonc` (`dist/`).
