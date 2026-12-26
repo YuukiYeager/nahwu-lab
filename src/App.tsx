@@ -21,6 +21,7 @@ import {
   ScrollText,
   Languages,
   BookA,
+  ScanText,
 } from 'lucide-react';
 import { LEVELS, SHAMELA_NAHWU_BOOKS } from './data/shamelaLibrary';
 import { ALL_MODULES, getModulesByLevel } from './data/curriculum';
@@ -43,6 +44,9 @@ import { getAudioRate, setAudioRate, type AudioRate } from './utils/arabic';
 
 const ModuleWorkspace = lazy(() =>
   import('./components/ModuleWorkspace').then((m) => ({ default: m.ModuleWorkspace }))
+);
+const IrabAnalyzerView = lazy(() =>
+  import('./components/irab/IrabAnalyzerView').then((m) => ({ default: m.IrabAnalyzerView }))
 );
 const StudioHubView = lazy(() =>
   import('./components/StudioHubView').then((m) => ({ default: m.StudioHubView }))
@@ -69,7 +73,7 @@ const PosterExportModal = lazy(() =>
   import('./components/PosterExportModal').then((m) => ({ default: m.PosterExportModal }))
 );
 
-type MainPage = 'curriculum' | 'studio' | 'reference' | 'flashcards' | 'profile';
+type MainPage = 'curriculum' | 'irab' | 'studio' | 'reference' | 'flashcards' | 'profile';
 type ArabicScale = 'md' | 'lg' | 'xl';
 type ArabicFont = 'amiri' | 'scheherazade' | 'ibm';
 
@@ -363,6 +367,7 @@ export default function App() {
 
   const navItems: { id: MainPage; label: string; short: string; icon: typeof Layers }[] = [
     { id: 'curriculum', label: 'Kurikulum', short: 'Bab', icon: Layers },
+    { id: 'irab', label: "Bedah I'rab", short: "I'rab", icon: ScanText },
     { id: 'studio', label: 'Studio Lab', short: 'Studio', icon: FlaskConical },
     { id: 'reference', label: 'Referensi', short: 'Pustaka', icon: Library },
     { id: 'flashcards', label: 'FSRS', short: 'FSRS', icon: Brain },
@@ -608,6 +613,8 @@ export default function App() {
                 navigateTo('reference');
               }}
             />
+          ) : page === 'irab' ? (
+            <IrabAnalyzerView />
           ) : page === 'studio' ? (
             <StudioHubView
               initialTab={studioTab}
@@ -996,7 +1003,7 @@ export default function App() {
         aria-label="Navigasi Mobile"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-2 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-slate-900/95"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
+        <div className="mx-auto grid max-w-md grid-cols-6 gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = page === item.id && !activeModule;
